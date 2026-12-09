@@ -1,0 +1,42 @@
+[package]
+name = "blit-kit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Themed controls for blit: buttons, checkboxes, sliders, dropdowns, text fields and more."
+keywords = ["blit", "gui", "widgets", "ui", "embedded"]
+categories = ["gui", "no-std"]
+license = "MIT OR Apache-2.0"
+# blit is not on crates.io beyond its core, so this takes it from git and
+# cannot be published until blit is. Ask blit's author before publishing.
+publish = false
+
+[features]
+default = ["stateful", "text-field"]
+# Widgets whose state outlives a frame and lives with the caller: a dropdown
+# and a scroll panel. Still no_std.
+stateful = []
+# A text field, over blit-gui-widget's text input. That crate does not
+# declare #![no_std] yet, so this needs std; leave it off on embedded.
+text-field = ["stateful", "dep:blit-gui-widget"]
+
+[dependencies]
+blit = { package = "blit-ui", git = "https://github.com/nicoburniske/blit", rev = "9bf8ea90616853420733252c499ee31be42e14fb" }
+blit-gui = { git = "https://github.com/nicoburniske/blit", rev = "9bf8ea90616853420733252c499ee31be42e14fb" }
+blit-widget = { git = "https://github.com/nicoburniske/blit", rev = "9bf8ea90616853420733252c499ee31be42e14fb" }
+blit-gui-widget = { git = "https://github.com/nicoburniske/blit", rev = "9bf8ea90616853420733252c499ee31be42e14fb", optional = true }
+
+[dev-dependencies]
+blit-desktop = { git = "https://github.com/nicoburniske/blit", rev = "9bf8ea90616853420733252c499ee31be42e14fb", features = ["cpu"] }
+blit-text-parley = { git = "https://github.com/nicoburniske/blit", rev = "9bf8ea90616853420733252c499ee31be42e14fb" }
+
+# blit-desktop builds winit and softbuffer for Wayland only. Naming them here
+# with X11 as well turns that on in the same crates, so the gallery opens on
+# an X11 session too.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
+softbuffer = { version = "0.4.8", default-features = false, features = ["x11", "x11-dlopen", "wayland", "wayland-dlopen"] }
+
+[[example]]
+name = "gallery"
+required-features = ["text-field"]

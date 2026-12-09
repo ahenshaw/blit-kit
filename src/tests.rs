@@ -1,0 +1,272 @@
+//! Each widget, driven through a real blit frame with synthetic input.
+//!
+//! Every frame is built in a column at the window's top-left, so a widget's
+//! first pixels are near (0, 0).
+
+extern crate std;
+
+use blit::Ui;
+use blit::input::Input;
+use blit_widget::layout::{Align, flex};
+
+use crate::testing::{Context, Harness, down, moved, up};
+use crate::*;
+
+/// `build` in a column at the top-left, as a window would hold it.
+fn column<R>(ui: Ui<'_, Context>, build: impl FnOnce(&mut Flex<'_, Context>) -> R) -> R {
+    let mut column = ui.layout(flex::column().align(Align::Start));
+    build(&mut column)
+}
+
+#[test]
+fn a_button_is_clicked_by_a_press_and_release_on_it() {
+    let theme = Theme::dark();
+    let mut h = Harness::new();
+    let [_, pressed, released] = h.click(10.0, 10.0, |ui| {
+        column(ui, |c| c.child().build(Button::new(&theme, "Save")))
+    });
+    assert!(pressed.active && !pressed.clicked);
+    assert!(released.clicked);
+}
+
+#[test]
+fn a_click_elsewhere_or_on_a_disabled_button_does_nothing() {
+    let theme = Theme::dark();
+    let mut h = Harness::new();
+    let [_, _, missed] = h.click(300.0, 250.0, |ui| {
+        column(ui, |c| c.child().build(Button::new(&theme, "Save")))
+    });
+    assert!(!missed.clicked);
+    let mut h = Harness::new();
+    let [_, _, disabled] = h.click(10.0, 10.0, |ui| {
+        column(ui, |c| {
+            c.child().build(Button::new(&theme, "Save").enabled(false))
+        })
+    });
+    assert!(!disabled.clicked && !disabled.hovered);
+}
+
+#[test]
+fn a_checkbox_and_a_switch_flip_their_value() {
+    let theme = Theme::dark();
+    let mut on = false;
+    let mut h = Harness::new();
+    let [_, _, flipped] = h.click(5.0, 10.0, |ui| {
+        column(ui, |c| {
+            c.child().build(Checkbox::new(&theme, &mut on, "Grid"))
+        })
+    });
+    assert!(flipped);
+    assert!(on);
+
+    let mut h = Harness::new();
+    h.click(5.0, 10.0, |ui| {
+        column(ui, |c| c.child().build(Switch::new(&theme, &mut on)))
+    });
+    assert!(!on);
+}
+
+#[test]
+fn radios_over_one_value_choose_between_them() {
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Shape {
+        Circle,
+        Square,
+    }
+    let theme = Theme::dark();
+    let mut shape = Shape::Circle;
+    let mut h = Harness::new();
+    // Two rows; the second starts below the first, which is a line and its
+    // padding tall.
+    let y = theme.text_size + theme.padding_y * 2.0 + 6.0;
+    let [_, _, changed] = h.click(5.0, y, |ui| {
+        column(ui, |c| {
+            let a = c
+                .child()
+                .build(Radio::new(&theme, &mut shape, Shape::Circle, "Circle"));
+            let b = c
+                .child()
+                .build(Radio::new(&theme, &mut shape, Shape::Square, "Square"));
+            (a, b)
+        })
+    });
+    assert_eq!(changed, (false, true));
+    assert_eq!(shape, Shape::Square);
+
+    // Clicking the one already chosen changes nothing.
+    let [_, _, again] = h.click(5.0, y, |ui| {
+        column(ui, |c| {
+            c.child()
+                .build(Radio::new(&theme, &mut shape, Shape::Circle, "Circle"));
+            c.child()
+                .build(Radio::new(&theme, &mut shape, Shape::Square, "Square"))
+        })
+    });
+    assert!(!again);
+}
+
+#[test]
+fn a_slider_jumps_to_a_press_and_follows_a_drag_past_its_ends() {
+    let theme = Theme::dark();
+    let mut value = 0.0;
+    let mut h = Harness::new();
+    let width = 110.0;
+    let build = |ui: Ui<'_, Context>, value: &mut f32| {
+        column(ui, |c| {
+            c.child()
+                .build(Slider::new(&theme, value, 0.0, 1.0).width(width))
+        })
+    };
+    h.frame(Input::None, |ui| build(ui, &mut value));
+    // The knob's center travels from knob/2 to width - knob/2.
+    let knob = theme.text_size;
+    let middle = knob / 2.0 + (width - knob) / 2.0;
+    assert!(h.frame(down(middle, 10.0), |ui| build(ui, &mut value)));
+    assert!((value - 0.5).abs() < 0.01, "{value}");
+    h.frame(moved(1000.0, 10.0), |ui| build(ui, &mut value));
+    assert_eq!(value, 1.0, "dragged off the end it stops at the top");
+    h.frame(up(1000.0, 10.0), |ui| build(ui, &mut value));
+    // Moving after letting go changes nothing.
+    assert!(!h.frame(moved(0.0, 10.0), |ui| build(ui, &mut value)));
+    assert_eq!(value, 1.0);
+}
+
+#[test]
+fn a_drag_value_changes_by_speed_a_pixel() {
+    let theme = Theme::dark();
+    let mut value = 10.0;
+    let mut h = Harness::new();
+    let build = |ui: Ui<'_, Context>, value: &mut f64| {
+        column(ui, |c| {
+            c.child().build(DragValue::new(&theme, value).speed(0.5))
+        })
+    };
+    h.frame(Input::None, |ui| build(ui, &mut value));
+    h.frame(down(20.0, 10.0), |ui| build(ui, &mut value));
+    h.frame(moved(30.0, 10.0), |ui| build(ui, &mut value));
+    h.frame(moved(60.0, 10.0), |ui| build(ui, &mut value));
+    h.frame(up(60.0, 10.0), |ui| build(ui, &mut value));
+    assert_eq!(value, 30.0, "40 pixels at a half each");
+}
+
+#[test]
+fn a_collapsing_section_shows_its_body_only_while_open() {
+    let theme = Theme::dark();
+    let mut open = false;
+    let mut h = Harness::new();
+    let [shut, _, opened] = h.click(5.0, 8.0, |ui| {
+        Collapsing::new(&theme, "More", &mut open).show(ui, |body| {
+            body.child().build(Label::new(&theme, "inside"));
+        })
+    });
+    assert!(shut.is_none());
+    assert!(opened.is_some());
+    assert!(open);
+}
+
+#[cfg(feature = "stateful")]
+#[test]
+fn a_dropdown_opens_on_a_click_and_a_pick_closes_it() {
+    let theme = Theme::dark();
+    let options = ["Auto", "Always", "Never"];
+    let mut state = DropdownState::default();
+    let mut selected = 0;
+    let mut h = Harness::new();
+    let build = |ui: Ui<'_, Context>, state: &mut DropdownState, selected: &mut usize| {
+        column(ui, |c| {
+            c.child()
+                .build(Dropdown::new(&theme, state, &options, selected))
+        })
+    };
+    h.click(10.0, 10.0, |ui| build(ui, &mut state, &mut selected));
+    assert!(state.is_open());
+
+    // The list opens below the button, a row per option.
+    let row = theme.control_height - 2.0;
+    let third = theme.control_height + 2.0 + 3.0 + row * 2.5;
+    let [_, _, changed] = h.click(20.0, third, |ui| build(ui, &mut state, &mut selected));
+    assert!(changed);
+    assert_eq!(selected, 2);
+    assert!(!state.is_open());
+}
+
+#[cfg(feature = "stateful")]
+#[test]
+fn a_click_outside_an_open_dropdown_closes_it_without_a_pick() {
+    let theme = Theme::dark();
+    let options = ["Auto", "Always"];
+    let mut state = DropdownState::default();
+    let mut selected = 1;
+    let mut h = Harness::new();
+    let build = |ui: Ui<'_, Context>, state: &mut DropdownState, selected: &mut usize| {
+        column(ui, |c| {
+            c.child()
+                .build(Dropdown::new(&theme, state, &options, selected))
+        })
+    };
+    h.click(10.0, 10.0, |ui| build(ui, &mut state, &mut selected));
+    assert!(state.is_open());
+    h.click(390.0, 290.0, |ui| build(ui, &mut state, &mut selected));
+    assert!(!state.is_open());
+    assert_eq!(selected, 1);
+}
+
+#[cfg(feature = "text-field")]
+#[test]
+fn a_text_field_takes_typing_once_clicked() {
+    let theme = Theme::dark();
+    let mut state = TextFieldState::default();
+    let mut h = Harness::new();
+    let build = |ui: Ui<'_, Context>, state: &mut TextFieldState| {
+        column(ui, |c| {
+            c.child()
+                .build(TextField::new(&theme, state).placeholder("name"))
+        })
+    };
+    h.click(20.0, 10.0, |ui| build(ui, &mut state));
+    let typed = h.frame(Input::Text("hello".into()), |ui| build(ui, &mut state));
+    assert!(typed.changed);
+    assert_eq!(state.value(), "hello");
+}
+
+#[test]
+fn every_widget_builds_lays_out_and_paints_in_one_frame() {
+    let theme = Theme::light();
+    let (mut a, mut b, mut c, mut d) = (true, false, 0.3_f32, 2.0_f64);
+    let mut open = true;
+    let mut h = Harness::new();
+    for _ in 0..3 {
+        h.frame(Input::None, |ui| {
+            Panel::new(&theme).show(ui, |p| {
+                p.child().build(Label::heading(&theme, "Heading"));
+                p.child()
+                    .build(Label::new(&theme, "A long paragraph that wraps.").wrap(true));
+                p.child().build(Label::caption(&theme, "caption"));
+                p.child().build(Separator::new(&theme));
+                {
+                    let mut row = p
+                        .child()
+                        .layout(flex::row().gap(theme.gap).align(Align::Center));
+                    row.child().build(Button::new(&theme, "Default"));
+                    row.child()
+                        .build(Button::new(&theme, "Primary").variant(ButtonVariant::Primary));
+                    row.child()
+                        .build(Button::new(&theme, "Subtle").variant(ButtonVariant::Subtle));
+                    row.child().build(Separator::new(&theme).vertical(true));
+                    space(&mut row, 4.0);
+                    spring(&mut row);
+                    row.child().build(Link::new(&theme, "link"));
+                }
+                p.child().build(Checkbox::new(&theme, &mut a, "check"));
+                p.child().build(Switch::new(&theme, &mut b).text("switch"));
+                p.child().build(Slider::new(&theme, &mut c, 0.0, 1.0));
+                p.child()
+                    .build(DragValue::new(&theme, &mut d).decimals(1).suffix(" px"));
+                p.child().build(ProgressBar::new(&theme, 0.4));
+                Collapsing::new(&theme, "Section", &mut open).show(p.child(), |body| {
+                    body.child().build(Label::new(&theme, "inside"));
+                });
+            });
+        });
+    }
+}
