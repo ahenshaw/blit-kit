@@ -1,21 +1,20 @@
 # blit-kit
 
-Themed controls for [blit](https://github.com/nicoburniske/blit): buttons,
-checkboxes, radios, switches, sliders, dropdowns, text fields and the like.
+Themed widgets for [blit](https://github.com/nicoburniske/blit): buttons,
+checkboxes, radio buttons, switches, sliders, dropdowns, text fields and more.
 
 ![The gallery example, in the dark theme](docs/gallery.png)
 
-blit and `blit-widget` give the behaviour: layout, press and drag handling,
-popovers, scrolling and text editing. They deliberately draw nothing of their
-own. This crate gives them a look and turns them into controls, as
-gpui-widgets does for gpui, using `blit-widget`'s pieces rather than redoing
-them: the dropdown is its popover, the scroll panel is its scroll area, the
-text field is `blit-gui-widget`'s text input.
+`blit-widget` handles layout, input, popovers, scrolling and text editing, but
+draws nothing. blit-kit adds the drawing and builds on those parts: the
+dropdown uses `blit-widget`'s popover, the scroll panel its scroll area, and
+the text field `blit-gui-widget`'s text input. The crate is laid out like
+gpui-widgets.
 
-## Use
+## Usage
 
-Each widget is a blit `Widget`. Make one with its builder and build it into
-a node with `Ui::build`, which returns what happened:
+Each widget implements blit's `Widget`. Create it with its builder and pass
+it to `Ui::build`, which returns its response:
 
 ```rust
 use blit_kit::{Button, ButtonVariant, Checkbox, Flex, KitContext, Slider, Theme};
@@ -31,34 +30,33 @@ fn toolbar<C: KitContext>(row: &mut Flex<'_, C>, theme: &Theme, grid: &mut bool,
 }
 ```
 
-A `Theme` is plain data passed by reference. Start from `Theme::dark()`,
-`Theme::light()` or `Theme::from_background(color)`, which works out every
-other color from the window's, and change any field.
+`Theme` is a plain struct passed by reference. Start from `Theme::dark()`,
+`Theme::light()` or `Theme::from_background(color)`, which derives the other
+colors from the background, then change any fields you like.
 
-`KitContext` is what a blit context needs for the kit to draw in it:
-rectangles, paths, text, and `blit-widget`'s tuning. Every `blit-desktop`
-context has it.
+`KitContext` lists what a blit context must support for blit-kit to draw:
+rectangles, paths, text and `blit-widget`'s settings. All `blit-desktop`
+contexts implement it.
+
+To see every widget in both themes:
 
 ```sh
 cargo run --example gallery
 ```
 
-shows every widget, in both themes.
+## Stateless and stateful widgets
 
-## Two kinds of widget
-
-- **Stateless** widgets take the value they show, such as a `&mut bool` or a
-  `&mut f32`, and report what changed. What they need between frames, like a
-  drag in progress, blit keeps for them.
-- **Stateful** widgets have something of their own that outlives a frame:
-  whether a dropdown is open, how far a panel is scrolled, a text field's
-  cursor. That state is a value the app owns and passes in, as blit asks of
-  anything lasting. The widget never hides it.
+- **Stateless** widgets take the value they edit, such as a `&mut bool` or
+  `&mut f32`, and return whether it changed. blit stores any per-frame
+  interaction state, such as an active drag.
+- **Stateful** widgets need state that lasts between frames: whether a
+  dropdown is open, a panel's scroll offset, a text field's cursor. The app
+  owns that state and passes it in.
 
 ## Features and embedded targets
 
-The crate is `no_std` with `alloc`, like blit, so it goes where blit goes.
-Its core builds for `thumbv7em-none-eabihf` and `riscv32imac-unknown-none-elf`.
+The crate is `no_std` with `alloc`, like blit. The core builds for
+`thumbv7em-none-eabihf` and `riscv32imac-unknown-none-elf`.
 
 | Feature | Default | Adds | `no_std` |
 |---|---|---|---|
@@ -66,33 +64,32 @@ Its core builds for `thumbv7em-none-eabihf` and `riscv32imac-unknown-none-elf`.
 | `stateful` | yes | `Dropdown`, `ScrollPanel` | yes |
 | `text-field` | yes | `TextField` | no |
 
-`text-field` needs `std` only because `blit-gui-widget`, whose text input it
-wraps, does not declare `#![no_std]`, though everything it uses is `no_std`.
-For an embedded target:
+`text-field` requires `std` because `blit-gui-widget` does not declare
+`#![no_std]`, even though it uses only `core` and `alloc`. For an embedded
+target:
 
 ```toml
-blit-kit = { version = "0.1", default-features = false, features = ["stateful"] }
+blit-kit = { git = "https://github.com/ahenshaw/blit-kit", default-features = false, features = ["stateful"] }
 ```
 
-## The widgets
+## Widgets
 
-Grouped into families as gpui-widgets groups them. Every family is
-re-exported at the root, so `blit_kit::Button` and
-`blit_kit::controls::button::Button` are the same.
+Widgets are grouped into modules, and all are re-exported at the crate root:
+`blit_kit::Button` is `blit_kit::controls::button::Button`.
 
-| Family | Widgets |
+| Module | Widgets |
 |---|---|
 | `display` | `Label` (with `heading` and `caption`), `Separator`, `ProgressBar` |
 | `controls` | `Button` (default, primary, subtle; selected; disabled), `Link`, `Checkbox`, `Radio`, `Switch`, `Slider`, `DragValue` |
-| `containers` | `Panel`, `Collapsing`, `space`, `spring`, and with `stateful`, `ScrollPanel` |
-| `selection` | with `stateful`: `Dropdown` |
-| `input` | with `text-field`: `TextField`, one line or many |
-| `theme` | `Theme`, `State`, and the `mix`, `shift` and `luminance` color helpers |
+| `containers` | `Panel`, `Collapsing`, `space`, `spring`, and `ScrollPanel` (`stateful`) |
+| `selection` | `Dropdown` (`stateful`) |
+| `input` | `TextField`, single- or multi-line (`text-field`) |
+| `theme` | `Theme`, `State`, and the color helpers `mix`, `shift` and `luminance` |
 
 ## Status
 
-Not published. blit beyond its core is not on crates.io, so this takes it
-from git, pinned to the commit `nodez-blit` uses.
+Not yet on crates.io. Most of blit is not on crates.io either, so blit-kit
+depends on blit from git, pinned to a specific commit.
 
 ## License
 
