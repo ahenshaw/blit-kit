@@ -5,6 +5,8 @@ checkboxes, radio buttons, switches, sliders, dropdowns, text fields and more.
 
 ![The gallery example, in the dark theme](https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/gallery.png)
 
+![The gallery example, in the paper theme](https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/gallery-paper.png)
+
 `blit-widget` provides unstyled layout, input, popovers, scrolling and text
 editing. blit-kit adds styled widgets on top of it and `blit-gui-widget`. The
 module layout follows gpui-widgets.
