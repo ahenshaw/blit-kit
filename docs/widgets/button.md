@@ -1,7 +1,7 @@
 # Using `Button`
 
-`Button` is a push button with a text label. Building it returns blit's press
-response; act when `clicked` is true.
+`Button` is a push button with a text label. `build` returns blit's press
+response, whose `clicked` field is true in the frame the button is clicked.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-dark.png">
@@ -38,8 +38,8 @@ fn actions<C: KitContext>(row: &mut Flex<'_, C>, unsaved: bool) {
 | Variant | Use it for |
 |---|---|
 | `Default` | Most buttons |
-| `Primary` | The one main action of a view |
-| `Subtle` | Toolbars and lists, where a face on every button would be too much |
+| `Primary` | The main action in a view |
+| `Subtle` | Toolbars and lists |
 
 `selected` does not change how a `Primary` button looks.
 
@@ -47,16 +47,16 @@ fn actions<C: KitContext>(row: &mut Flex<'_, C>, unsaved: bool) {
 
 | Option | Default | Effect |
 |---|---|---|
-| `variant` | `ButtonVariant::Default` | How much the button stands out |
+| `variant` | `ButtonVariant::Default` | `Default`, `Primary` or `Subtle`, as above |
 | `enabled` | `true` | When `false`, the button is dim and never clicked |
-| `selected` | `false` | Lights the button as if on, for the current tab or a toggle |
-| `left_aligned` | `false` | Puts the label at the left instead of the middle |
+| `selected` | `false` | Tints the button with the accent, for the current tab or a toggle that is on |
+| `left_aligned` | `false` | Aligns the label left. Labels are centered by default |
 
 ## A column of buttons
 
-In a column that stretches its children, `left_aligned` and `selected` make a
-sidebar. A left-aligned label that does not fit is cut short with an ellipsis;
-a centered one never is.
+Use `left_aligned` and `selected` to build a sidebar in a column that stretches
+its children. Left-aligned labels are truncated with an ellipsis if they do not
+fit. Centered labels are never truncated.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-left-aligned-dark.png">
@@ -81,13 +81,13 @@ fn sidebar<C: KitContext>(list: &mut Flex<'_, C>, folder: &mut usize) {
 
 ## Response
 
-The response is `blit_widget::interact::press::Response`:
+`build` returns a `blit_widget::interact::press::Response`.
 
 | Field | True when |
 |---|---|
-| `clicked` | The button was pressed and released over it, in this frame |
-| `hovered` | The pointer is over it |
-| `active` | It is being held down |
+| `clicked` | The button was clicked in this frame |
+| `hovered` | The pointer is over the button |
+| `active` | The button is being held down |
 | `activated`, `deactivated` | A press began or ended in this frame |
 
-It also has `contact`, the mouse or touch contact behind the press.
+The `contact` field identifies the mouse or touch contact that made the press.

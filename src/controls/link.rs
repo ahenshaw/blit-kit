@@ -1,4 +1,4 @@
-//! Text that can be clicked.
+//! Clickable text.
 
 use blit::{Ui, Widget};
 use blit_widget::interact;
@@ -8,8 +8,7 @@ use crate::theme::{READABLE, legible, mix};
 use crate::{KitContext, paint, theme};
 
 blit::builder! {
-    /// A line of text in the accent that brightens under the pointer, like
-    /// a link. Returns whether it was clicked.
+    /// A clickable line of text.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/link.md")]
     pub struct Link<'a> {

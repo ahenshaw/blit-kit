@@ -1,7 +1,7 @@
 # Using `Collapsing`
 
-`Collapsing` is a section that folds away. Clicking its header flips `open`, a
-`bool` that your app keeps.
+`Collapsing` is a section with a header that shows or hides its content. Your
+app stores the `open` flag, and clicking the header toggles it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/collapsing-dark.png">
@@ -25,9 +25,8 @@ section is closed.
 
 | Option | Default | Effect |
 |---|---|---|
-| `indent` | `12.0` | How far the content is set in from the header |
+| `indent` | `12.0` | Indent of the content |
 
 ## Notes
 
-- The closure does not run while the section is closed, so its widgets are not
-  built and cost nothing.
+- The closure does not run while the section is closed.

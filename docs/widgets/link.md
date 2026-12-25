@@ -1,8 +1,7 @@
 # Using `Link`
 
-`Link` is a line of text that can be clicked. Building it returns `true` in the
-frame it is clicked. What a click does is up to you: it does not open anything
-by itself.
+`Link` is a clickable line of text. `build` returns `true` in the frame it is
+clicked. Your app handles the click, including opening a URL if you want one.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/link-dark.png">
@@ -27,5 +26,5 @@ fn footer<C: KitContext>(row: &mut Flex<'_, C>, show_notes: &mut bool) {
 
 ## Notes
 
-- The color is a mix of the theme's text and accent, adjusted where needed to
-  stay readable on the theme's surface.
+- The color is mixed from the theme's text and accent colors, then adjusted if
+  its contrast with the surface color is too low.

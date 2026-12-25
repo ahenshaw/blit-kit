@@ -9,10 +9,7 @@ use blit_widget::layout::{Align, Justify, flex};
 use crate::{KitContext, paint, theme};
 
 blit::builder! {
-    /// A number in a field that changes as it is dragged sideways, by
-    /// `speed` a pixel. It follows the pointer from where the drag began, so
-    /// going past a limit and back returns to the same number. The value
-    /// keeps the fractions a slow drag adds; only what is shown is rounded. Returns whether it changed.
+    /// A number edited by dragging left and right.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/drag-value.md")]
     pub struct DragValue<'a> {
@@ -20,7 +17,7 @@ blit::builder! {
         speed: f64 = 1.0,
         min: f64 = f64::NEG_INFINITY,
         max: f64 = f64::INFINITY,
-        /// Digits after the point shown.
+        /// Decimal places shown.
         decimals: usize = 0,
         prefix: &'a str = "",
         suffix: &'a str = "",

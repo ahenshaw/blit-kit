@@ -1,7 +1,7 @@
 # Using `Switch`
 
-`Switch` shows a `bool` as a track with a knob, and flips it when clicked.
-Building it returns `true` in the frame it flips.
+`Switch` shows a `bool` as an on/off switch and toggles it when clicked. `build`
+returns `true` in the frame the value changes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/switch-dark.png">
@@ -22,5 +22,5 @@ fn network<C: KitContext>(column: &mut Flex<'_, C>, wifi: &mut bool) {
 
 | Option | Default | Effect |
 |---|---|---|
-| `text` | none | A label beside the switch, which can be clicked too |
-| `enabled` | `true` | When `false`, the switch is dim and cannot be flipped |
+| `text` | none | Label beside the switch. Clicking it also toggles the switch |
+| `enabled` | `true` | When `false`, the switch is dim and cannot be toggled |

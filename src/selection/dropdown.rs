@@ -1,4 +1,4 @@
-//! One choice of several, from a list that drops down.
+//! A dropdown list.
 
 use blit::{Sides, Ui, Widget};
 use blit_widget::interact;
@@ -12,7 +12,7 @@ use crate::{KitContext, ScrollPanel, ScrollState, Theme, paint, theme};
 /// Space between the list's edge and its options.
 const INSET: f32 = 3.0;
 
-/// Whether a [`Dropdown`]'s list is open and how far it is scrolled, kept by the caller between frames.
+/// The open state and scroll position of a [`Dropdown`], stored by the caller.
 #[derive(Debug, Default)]
 pub struct DropdownState {
     pub popover: PopoverState,
@@ -26,19 +26,16 @@ impl DropdownState {
 }
 
 blit::builder! {
-    /// A button showing `options[selected]` that drops down the list of
-    /// options; picking one sets `selected` and closes the list, as does a
-    /// click anywhere else. Uses `blit-widget`'s popover. Returns whether
-    /// `selected` changed.
+    /// A dropdown list for selecting one of several options.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/dropdown.md")]
     pub struct Dropdown<'a> {
         new(state: &'a mut DropdownState, options: &'a [&'a str], selected: &'a mut usize),
         width: f32 = 160.0,
-        /// The tallest the list gets before it scrolls. It is never taller
-        /// than the window.
+        /// Maximum height of the list before it scrolls, also limited by the
+        /// window's height.
         max_height: f32 = 240.0,
-        /// Drawn dim, and never opened. Closes the list if it is open.
+        /// If `false`, the button is dim and the list is closed.
         enabled: bool = true,
     }
 }

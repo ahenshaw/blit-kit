@@ -1,4 +1,4 @@
-//! A box to group things in.
+//! A box for grouping widgets.
 
 use blit::Ui;
 use blit::state::NoLayout;
@@ -8,18 +8,17 @@ use blit_widget::layout::{Align, flex};
 use crate::{Flex, KitContext, paint, theme};
 
 blit::builder! {
-    /// A column on the theme's surface color, outlined and padded, holding
-    /// whatever [`show`](Self::show) puts in it.
+    /// A padded box containing a column of widgets.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/panel.md")]
     pub struct Panel {
         new(),
-        /// A color of its own, in place of the theme's surface.
+        /// Background color, overriding the theme's surface.
         #[into]
         fill: Option<Color> = None,
         outline: bool = true,
         padding: f32 = 8.0,
-        /// Space between the things in it; the theme's gap if not given.
+        /// Space between the widgets. Defaults to the theme's gap.
         #[into]
         gap: Option<f32> = None,
     }

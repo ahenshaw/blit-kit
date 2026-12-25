@@ -1,19 +1,19 @@
 # Widgets
 
-Every widget in blit-kit, with a picture, an example and its options. The same
-pages are in the API documentation: run `cargo doc --open`.
+Each widget has a page with pictures, example code and a list of options. These
+pages are also included in the API documentation (`cargo doc --open`).
 
-[Themes](theme.md) covers the colors and sizes they share.
+See [Themes](theme.md) for how to change colors and sizes.
 
-A widget is built in a child of a row or column. Those that edit a value take a
-`&mut` to it. `Dropdown`, `ScrollPanel` and `TextField` also take a state that
-your app keeps between frames.
+Add widgets to a row or column with `row.child().build(widget)`. Widgets that edit
+a value take a `&mut` reference to it. `Dropdown`, `ScrollPanel` and `TextField`
+also need a state object that your app stores between frames.
 
 ## Display
 
 ### [`Label`](label.md)
 
-Text: body, headings and captions.
+Body text, headings and captions.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/label-dark.png">
@@ -22,7 +22,7 @@ Text: body, headings and captions.
 
 ### [`Separator`](separator.md)
 
-A line between things.
+Horizontal or vertical line.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/separator-dark.png">
@@ -31,7 +31,7 @@ A line between things.
 
 ### [`ProgressBar`](progress-bar.md)
 
-How far along something is.
+Progress as a horizontal bar.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/progress-bar-dark.png">
@@ -42,7 +42,7 @@ How far along something is.
 
 ### [`Button`](button.md)
 
-A push button.
+Push button with a text label.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/button-dark.png">
@@ -51,7 +51,7 @@ A push button.
 
 ### [`Link`](link.md)
 
-Text that can be clicked.
+Clickable text.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/link-dark.png">
@@ -60,7 +60,7 @@ Text that can be clicked.
 
 ### [`Checkbox`](checkbox.md)
 
-A box to tick.
+Toggles a `bool`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/checkbox-dark.png">
@@ -69,7 +69,7 @@ A box to tick.
 
 ### [`Radio`](radio.md)
 
-One of a few choices, all visible.
+Selects one of a group of choices.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/radio-dark.png">
@@ -78,7 +78,7 @@ One of a few choices, all visible.
 
 ### [`Switch`](switch.md)
 
-An on/off switch.
+Toggles a `bool`, drawn as an on/off switch.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/switch-dark.png">
@@ -87,7 +87,7 @@ An on/off switch.
 
 ### [`Slider`](slider.md)
 
-A number between two limits.
+Edits a number within a range.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/slider-dark.png">
@@ -96,7 +96,7 @@ A number between two limits.
 
 ### [`DragValue`](drag-value.md)
 
-A number changed by dragging.
+Edits a number by dragging.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/drag-value-dark.png">
@@ -107,7 +107,7 @@ A number changed by dragging.
 
 ### [`Panel`](panel.md)
 
-A box to group things in.
+Padded box for grouping widgets.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/panel-dark.png">
@@ -116,7 +116,7 @@ A box to group things in.
 
 ### [`Collapsing`](collapsing.md)
 
-A section that folds away.
+Section that can be shown or hidden.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/collapsing-dark.png">
@@ -125,7 +125,7 @@ A section that folds away.
 
 ### [`ScrollPanel`](scroll-panel.md)
 
-A column that scrolls.
+Scrolling area.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/scroll-panel-dark.png">
@@ -134,7 +134,7 @@ A column that scrolls.
 
 ### [`space` and `spring`](space.md)
 
-Empty room in a row or column.
+Fixed and flexible gaps in a row or column.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/space-dark.png">
@@ -145,7 +145,7 @@ Empty room in a row or column.
 
 ### [`Dropdown`](dropdown.md)
 
-One of a list of options.
+Selects one option from a list.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/dropdown-dark.png">
@@ -154,7 +154,7 @@ One of a list of options.
 
 ### [`TextField`](text-field.md)
 
-Text on one line or several.
+Single-line or multi-line text input.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/text-field-dark.png">
@@ -163,13 +163,13 @@ Text on one line or several.
 
 ## Updating the pictures
 
-The pictures are drawn by an example, without opening a window. Run it after
-changing how a widget looks:
+Run the `screenshots` example after changing how a widget looks. It redraws all
+the pictures without opening a window.
 
 ```sh
 cargo run --example screenshots
 ```
 
-Text is set in the system's fonts, so pictures made on another machine may
-differ slightly. If a picture changes size, update its `width` in the page that
-shows it, which is half the width of the file.
+The pictures use system fonts, so they may differ slightly between machines. If a
+picture's size changes, update its `width` attribute in the Markdown to half the
+width of the PNG.

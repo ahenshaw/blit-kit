@@ -1,4 +1,4 @@
-//! A section that can be folded away.
+//! A collapsible section.
 
 use blit::state::NoLayout;
 use blit::{Sides, Ui};
@@ -9,13 +9,12 @@ use crate::paint::Arrow;
 use crate::{Flex, KitContext, paint, theme};
 
 blit::builder! {
-    /// A header with an arrow that opens and closes what is below it.
-    /// Whether it is open is `open`, which the caller keeps.
+    /// A section with a header that shows or hides its content.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/collapsing.md")]
     pub struct Collapsing<'a> {
         new(title: &'a str, open: &'a mut bool),
-        /// How far the body is set in from the header.
+        /// Indent of the body.
         indent: f32 = 12.0,
     }
 }

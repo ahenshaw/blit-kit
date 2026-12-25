@@ -15,7 +15,7 @@ pub use blit_widget;
 pub mod theme;
 pub use theme::{State, Theme, Themed, with_theme};
 
-/// Text: labels, headings, separators, progress.
+/// Labels, separators and progress bars.
 pub mod display {
     pub mod label;
     pub mod progress;
@@ -25,8 +25,8 @@ pub use display::label::{Label, TextSize};
 pub use display::progress::ProgressBar;
 pub use display::separator::Separator;
 
-/// Things to press and drag: buttons, links, checkboxes, radios, switches,
-/// sliders.
+/// Buttons, links, checkboxes, radio buttons, switches, sliders and drag
+/// values.
 pub mod controls {
     pub mod button;
     pub mod checkbox;
@@ -44,8 +44,7 @@ pub use controls::radio::Radio;
 pub use controls::slider::Slider;
 pub use controls::switch::Switch;
 
-/// Laying things out: gaps, springs, panels, collapsing sections and
-/// scrolling.
+/// Panels, collapsing sections, scroll panels and spacing.
 pub mod containers {
     pub mod collapsing;
     pub mod panel;
@@ -59,7 +58,7 @@ pub use containers::panel::Panel;
 pub use containers::scroll_panel::{ScrollPanel, ScrollState};
 pub use containers::space::{space, spring};
 
-/// Choosing one of several.
+/// Dropdowns.
 #[cfg(feature = "stateful")]
 pub mod selection {
     pub mod dropdown;
@@ -67,7 +66,7 @@ pub mod selection {
 #[cfg(feature = "stateful")]
 pub use selection::dropdown::{Dropdown, DropdownState};
 
-/// Typing.
+/// Text fields.
 #[cfg(feature = "text-field")]
 pub mod input {
     pub mod text_field;

@@ -1,8 +1,8 @@
 # Using `space` and `spring`
 
-These two functions put empty room in a row or column. `space` adds a gap of a
-given size. `spring` takes all the room left over, pushing what follows to the
-far end.
+These functions add empty space to a row or column. `space` adds a fixed amount.
+`spring` fills the remaining space, which pushes the widgets after it to the far
+end.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/space-dark.png">
@@ -25,7 +25,6 @@ fn toolbar<C: KitContext>(bar: &mut Flex<'_, C>) {
 ## Notes
 
 - The row's own `gap` is added on both sides of a `space` or a `spring`.
-- Two springs in one row share the room between them, so one on each side of a
-  widget centers it.
-- A spring only has an effect if the row is wider than its content, or the
-  column taller.
+- Multiple springs share the remaining space equally. Put one on each side of a
+  widget to center it.
+- `spring` has no effect if the row or column has no space left over.

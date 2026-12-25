@@ -1,18 +1,17 @@
 # Using themes
 
-Widgets take their colors and sizes from the `Theme` in the blit context.
+Widgets read their colors and sizes from the `Theme` in the blit context.
 
 <img alt="The same panel in the dark theme, the light theme, a theme from a navy background and a dark theme with a green accent" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/theme.png" width="424">
 
-| Start from | Gives |
+| Constructor | Result |
 |---|---|
-| `Theme::dark()` | Light text on dark gray; the default |
+| `Theme::dark()` | Light text on dark gray. This is the default |
 | `Theme::light()` | Dark text on light gray |
-| `Theme::from_background(color)` | Text, surfaces and controls worked out from the background |
+| `Theme::from_background(color)` | Other colors derived from the background color |
 
-`with_accent(color)` changes the accent of any theme, and picks white or black
-for the text on it. Every field is public, so anything else can be set
-directly:
+`with_accent(color)` changes the accent color and sets `on_accent` to white or
+black to match. All fields are public and can be set directly.
 
 ```rust
 use blit_kit::Theme;
@@ -29,8 +28,8 @@ fn roomy() -> Theme {
 
 ## Changing the theme
 
-Set the context's theme before building the widgets that should use it. The
-theme does not draw the window's background, so do that yourself:
+Set the context's theme before building widgets. Your app draws the window's
+background.
 
 ```rust
 use blit_kit::blit::Ui;
@@ -47,7 +46,8 @@ fn window<C: KitContext>(mut ui: Ui<'_, C>, dark: bool) {
 }
 ```
 
-For part of a window, `with_theme` puts the outer theme back afterwards:
+Use `with_theme` to change the theme for part of a window. It restores the
+previous theme afterwards.
 
 ```rust
 use blit_kit::{Button, ButtonVariant, Flex, KitContext, with_theme};
@@ -70,19 +70,19 @@ fn delete<C: KitContext>(row: &mut Flex<'_, C>) {
 | `background` | The window |
 | `surface` | Panels and popups |
 | `border` | Outlines and separators |
-| `control`, `control_hover`, `control_active` | A control's face: normal, under the pointer, pressed |
+| `control`, `control_hover`, `control_active` | Control backgrounds when normal, hovered and pressed |
 | `field` | Text fields, slider tracks, empty checkboxes |
-| `text`, `text_weak` | Text; hints, placeholders and disabled controls |
-| `accent`, `on_accent` | What is on, chosen or focused; text and marks on it |
-| `warning`, `error` | For your own use; no widget uses them |
+| `text`, `text_weak` | Normal text, and dimmer text for hints, placeholders and disabled controls |
+| `accent`, `on_accent` | Selected and focused controls, and the text and marks drawn on them |
+| `warning`, `error` | Not used by any widget. Available for your app |
 
 ## Sizes
 
 | Field | Default | Used for |
 |---|---|---|
 | `text_size`, `small_size`, `heading_size` | `14`, `12`, `18` | Text |
-| `radius` | `3` | Corners of controls; panels use twice this |
+| `radius` | `3` | Corners of controls. Panels use twice this value |
 | `border_width` | `1` | Outlines and separators |
 | `control_height` | `26` | Buttons, fields and dropdowns |
-| `padding_x`, `padding_y` | `10`, `4` | Space between a control's edge and its label |
+| `padding_x`, `padding_y` | `10`, `4` | Horizontal and vertical padding inside controls |
 | `gap` | `6` | Space between the parts of a widget |

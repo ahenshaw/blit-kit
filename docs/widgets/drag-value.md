@@ -1,8 +1,8 @@
 # Using `DragValue`
 
-`DragValue` is a number that changes as it is dragged sideways. It needs no
-limits, and takes less room than a slider. Building it returns `true` in each
-frame the value changes.
+`DragValue` edits an `f64` by dragging left and right. Unlike `Slider`, it works
+without a minimum and maximum. `build` returns `true` in each frame the value
+changes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/drag-value-dark.png">
@@ -30,16 +30,16 @@ fn stroke<C: KitContext>(row: &mut Flex<'_, C>, width: &mut f64) {
 | Option | Default | Effect |
 |---|---|---|
 | `speed` | `1.0` | How much the value changes for each unit of pointer movement |
-| `min`, `max` | no limit | Limits the value is held to while dragging |
-| `decimals` | `0` | Digits after the point shown |
+| `min`, `max` | no limit | Range the value is clamped to while dragging |
+| `decimals` | `0` | Decimal places shown |
 | `prefix`, `suffix` | `""` | Text around the number, such as a unit |
 | `width` | `80.0` | Width of the field |
 | `enabled` | `true` | When `false`, the number is dim and cannot be dragged |
 
 ## Notes
 
-- The value follows the pointer from where the drag began. Dragging past a
-  limit and back returns to the same number.
-- The value keeps the fractions a slow drag adds, whatever `decimals` is.
-  Round it yourself if you need whole numbers.
-- The number cannot be typed in.
+- The value depends on the distance from the start of the drag, so dragging past
+  a limit and back to the start restores the original value.
+- `decimals` only affects the displayed text. Round the value in your app if you
+  need whole numbers.
+- Typing a number is not supported.

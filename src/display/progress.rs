@@ -1,4 +1,4 @@
-//! How far along something is.
+//! A progress bar.
 
 use blit::{LogicalRect, Ui, Widget};
 use blit_gui::rectangle::Rectangle;
@@ -7,7 +7,7 @@ use blit_gui::style::BorderRadius;
 use crate::{KitContext, paint, theme};
 
 blit::builder! {
-    /// A bar filled `fraction` of the way, from 0 to 1, in the accent.
+    /// A progress bar, filled to a `fraction` from 0 to 1.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/progress-bar.md")]
     pub struct ProgressBar {

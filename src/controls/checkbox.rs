@@ -1,4 +1,4 @@
-//! A box to tick.
+//! A checkbox.
 
 use blit::{Sides, Ui, Widget};
 use blit_widget::interact;
@@ -10,8 +10,7 @@ use crate::{KitContext, paint, theme};
 const BOX: f32 = 1.0;
 
 blit::builder! {
-    /// A box that shows `value` and flips it when clicked, with a label
-    /// beside it that can be clicked too. Returns whether it flipped.
+    /// A checkbox with a label, which toggles a `bool`.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/checkbox.md")]
     pub struct Checkbox<'a> {

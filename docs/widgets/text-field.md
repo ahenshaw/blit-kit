@@ -1,8 +1,8 @@
 # Using `TextField`
 
-`TextField` edits text, on one line or several. It needs the `text-field`
-feature, which requires `std`. Your app keeps a `TextFieldState`, which holds
-the text, the cursor and the undo history.
+`TextField` is a single-line or multi-line text input. It requires the
+`text-field` feature, which needs `std`. Your app stores a `TextFieldState` with
+the text, cursor position and undo history.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-dark.png">
@@ -23,8 +23,8 @@ fn name<C: KitContext + Clipboard>(row: &mut Flex<'_, C>, name: &mut TextFieldSt
 }
 ```
 
-The context must also implement `blit_widget::Clipboard`, for copy and paste.
-`Themed` does if the context it wraps does, as `blit-desktop`'s does.
+The context must implement `blit_widget::Clipboard` for copy and paste.
+`Themed<DesktopContext<_>>` already does.
 
 ## Options
 
@@ -32,12 +32,12 @@ The context must also implement `blit_widget::Clipboard`, for copy and paste.
 |---|---|---|
 | `placeholder` | `""` | Shown in the weak color while the field is empty |
 | `width` | `200.0` | Width of the field |
-| `multiline` | `false` | Wraps the text and takes Enter as a new line |
-| `enabled` | `true` | When `false`, the text is dim and the field takes no focus |
+| `multiline` | `false` | Wraps the text, and Enter inserts a new line |
+| `enabled` | `true` | When `false`, the text is dim and the field cannot be focused |
 
-## Several lines
+## Multi-line fields
 
-A multi-line field grows taller with its text.
+Multi-line fields grow to fit their text.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-multiline-dark.png">
@@ -64,7 +64,7 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 | Field | True when |
 |---|---|
 | `changed` | The text changed in this frame |
-| `submitted` | Enter was pressed in this frame; with `multiline`, Ctrl+Enter (Cmd+Enter on macOS) |
+| `submitted` | Enter was pressed in this frame. Multi-line fields use Ctrl+Enter, or Cmd+Enter on macOS |
 | `focused` | The field has the keyboard focus |
 
 ## State
@@ -74,13 +74,13 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 | `value()` | Returns the text |
 | `set_value(text)` | Replaces the text and clears the undo history |
 | `selected_text()` | Returns the selected part of the text |
-| `max_undos(n)` | Limits the undo history, when creating the state |
+| `max_undos(n)` | Builder method that limits the undo history |
 
 ## Keys
 
 | Keys | Action |
 |---|---|
-| Arrows, Home, End | Move the cursor; with Shift, select |
+| Arrows, Home, End | Move the cursor. Hold Shift to select |
 | Ctrl+Left, Ctrl+Right | Move by word |
 | Ctrl+Backspace, Ctrl+Delete | Delete a word |
 | Ctrl+A | Select all |
@@ -89,5 +89,5 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 | Ctrl+Y, Ctrl+Shift+Z | Redo |
 | Escape | Leave the field |
 
-On macOS the shortcuts use Cmd, the word keys use Option, redo is Cmd+Shift+Z
-only, and Home and End do nothing.
+On macOS, use Cmd for shortcuts and Option for moving or deleting by word. Redo
+is Cmd+Shift+Z. Home and End are not bound.

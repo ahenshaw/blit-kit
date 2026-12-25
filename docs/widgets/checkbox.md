@@ -1,7 +1,7 @@
 # Using `Checkbox`
 
-`Checkbox` shows a `bool` and flips it when clicked. The label can be clicked
-too. Building it returns `true` in the frame it flips.
+`Checkbox` shows a `bool` and toggles it when the box or its label is clicked.
+`build` returns `true` in the frame the value changes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/checkbox-dark.png">
@@ -15,7 +15,7 @@ fn view_options<C: KitContext>(column: &mut Flex<'_, C>, grid: &mut bool, snap: 
     if column.child().build(Checkbox::new(grid, "Show grid")) {
         // `grid` has just changed.
     }
-    // Only makes sense with a grid.
+    // Snapping needs the grid.
     column
         .child()
         .build(Checkbox::new(snap, "Snap to grid").enabled(*grid));
@@ -26,9 +26,9 @@ fn view_options<C: KitContext>(column: &mut Flex<'_, C>, grid: &mut bool, snap: 
 
 | Option | Default | Effect |
 |---|---|---|
-| `enabled` | `true` | When `false`, the checkbox is dim and cannot be flipped |
+| `enabled` | `true` | When `false`, the checkbox is dim and cannot be toggled |
 
 ## See also
 
-`Switch` does the same job with a different look. It suits settings that take
-effect at once.
+`Switch` also edits a `bool`. It is usually used for settings that take effect
+immediately.

@@ -1,7 +1,6 @@
 # Using `ProgressBar`
 
-`ProgressBar` shows how far along something is. It takes no input and returns
-nothing.
+`ProgressBar` shows progress as a fraction from 0 to 1.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/progress-bar-dark.png">
@@ -22,9 +21,9 @@ fn download<C: KitContext>(column: &mut Flex<'_, C>, done: u64, total: u64) {
 | Option | Default | Effect |
 |---|---|---|
 | `width` | `160.0` | Length of the bar |
-| `height` | `6.0` | Thickness of the bar; its ends are always round |
+| `height` | `6.0` | Thickness of the bar |
 
 ## Notes
 
-- `fraction` runs from 0 to 1. Values outside that are clamped, and NaN, such
-  as 0 / 0 in the example above, shows an empty bar.
+- Fractions outside 0 to 1 are clamped.
+- NaN shows an empty bar, so the example above works when `total` is 0.

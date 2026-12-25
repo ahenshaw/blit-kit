@@ -1,4 +1,4 @@
-//! A column that scrolls.
+//! A scrolling area.
 
 use blit::state::NoLayout;
 use blit::{LogicalRect, Sides, Ui};
@@ -6,17 +6,16 @@ use blit_widget::scroll::Scroll;
 
 use crate::{KitContext, paint, theme};
 
-/// How far a [`ScrollPanel`] is scrolled, kept by the caller between frames.
+/// The scroll position of a [`ScrollPanel`], stored by the caller.
 pub type ScrollState = blit_widget::scroll::ScrollState<f32>;
 
 blit::builder! {
-    /// `blit-widget`'s scroll area, with a thin thumb in the theme's colors
-    /// that floats over the content and darkens while held.
+    /// A vertically scrolling area with a thin scrollbar.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/scroll-panel.md")]
     pub struct ScrollPanel<'a> {
         new(state: &'a mut ScrollState),
-        /// How far one notch of the wheel goes, against blit's default.
+        /// Mouse wheel speed, as a multiple of blit's default.
         speed: f32 = 1.5,
         /// The scrollbar's width.
         bar: f32 = 8.0,

@@ -1,8 +1,7 @@
 # Using `ScrollPanel`
 
-`ScrollPanel` scrolls content that is taller than the room it has. It needs the
-`stateful` feature. Your app keeps a `ScrollState`, which holds how far the
-panel is scrolled.
+`ScrollPanel` scrolls its content vertically. It requires the `stateful` feature.
+Your app stores a `ScrollState`, which records the scroll position.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/scroll-panel-dark.png">
@@ -30,17 +29,15 @@ fn tracks<C: KitContext>(column: &mut Flex<'_, C>, scroll: &mut ScrollState, nam
 
 | Option | Default | Effect |
 |---|---|---|
-| `speed` | `1.5` | How far one notch of the wheel goes, against blit's default |
+| `speed` | `1.5` | Mouse wheel speed, as a multiple of blit's default |
 | `bar` | `8.0` | Width of the scrollbar |
 
 ## Notes
 
-- Limit the panel's height, or it has no reason to scroll. Give it a fixed
-  size, as above, or let it take the rest of a column with
-  `.item(flex::item().grow())`.
-- The closure is given a plain `Ui`, not a column, so lay the content out
-  yourself.
-- The scrollbar floats over the content, and disappears when everything fits.
+- The panel only scrolls if its height is bounded. Give it a fixed size, as
+  above, or use `.item(flex::item().grow())` to fill the rest of a column.
+- The closure receives a plain `Ui`. Add a layout to it before adding widgets.
+- The scrollbar is drawn over the content and hidden when everything fits.
 - To scroll from code, call `scroll_to` on the state, or `jump_to` to skip the
-  animation. A jump made before the panel is first shown has no effect.
-- The panel draws no background. Put it in a `Panel` or draw one behind it.
+  animation. Calling `jump_to` before the panel is first shown has no effect.
+- The panel has no background. Put it in a `Panel` if you want one.

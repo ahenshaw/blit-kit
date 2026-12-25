@@ -1,8 +1,7 @@
 # Using `Panel`
 
-`Panel` groups widgets in a padded box on the theme's surface color. Its
-content goes in a column. `show` takes a closure that fills the column, and
-returns what the closure returns.
+`Panel` is a padded box with a column of widgets in it. Its `show` method takes a
+closure that adds the widgets, and returns the closure's result.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/panel-dark.png">
@@ -25,15 +24,14 @@ fn canvas<C: KitContext>(row: &mut Flex<'_, C>, grid: &mut bool, opacity: &mut f
 
 | Option | Default | Effect |
 |---|---|---|
-| `fill` | the theme's `surface` | A background color of its own |
+| `fill` | the theme's `surface` | Background color |
 | `outline` | `true` | Draws a border around the panel |
 | `padding` | `8.0` | Space between the edge and the content |
-| `gap` | the theme's `gap` | Space between the things in the column |
+| `gap` | the theme's `gap` | Space between the widgets in the column |
 
 ## Notes
 
-- A panel is called with `show`, not passed to `build`, because it needs the
-  closure.
 - Children are stretched to the width of the panel.
-- The theme's text colors are chosen for its own surface. With a `fill` far
-  from that, build the panel inside `with_theme` too.
+- Text colors come from the theme and do not adapt to `fill`. If `fill` is very
+  different from the theme's surface color, use `with_theme` to set a matching
+  theme for the panel.

@@ -7,13 +7,12 @@ use blit_widget::layout::{Align, Justify, flex};
 use crate::{KitContext, paint, theme};
 
 blit::builder! {
-    /// A track with a knob that slides to the end when `value` is on, and
-    /// flips it when clicked. Returns whether it flipped.
+    /// An on/off switch, which toggles a `bool`.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/switch.md")]
     pub struct Switch<'a> {
         new(value: &'a mut bool),
-        /// Text beside the switch, which can be clicked too.
+        /// Label beside the switch, which is also clickable.
         #[into]
         text: Option<&'a str> = None,
         enabled: bool = true,

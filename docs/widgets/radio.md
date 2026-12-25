@@ -1,8 +1,8 @@
 # Using `Radio`
 
-`Radio` is one of a set of choices. Give each choice its own `Radio` over the
-same variable: each shows whether the variable equals its value, and sets it
-when clicked. Building one returns `true` in the frame it changes the variable.
+`Radio` is one button in a group of choices. Create one per choice, all with the
+same variable. A button is lit when the variable equals its value, and clicking
+it sets the variable. `build` returns `true` in the frame the variable changes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/radio-dark.png">
@@ -34,11 +34,11 @@ fn alignment<C: KitContext>(row: &mut Flex<'_, C>, current: &mut Alignment) {
 
 | Option | Default | Effect |
 |---|---|---|
-| `enabled` | `true` | When `false`, the button is dim and cannot be chosen |
+| `enabled` | `true` | When `false`, the button is dim and cannot be selected |
 
 ## Notes
 
 - The value can be any type that implements `PartialEq`.
-- Clicking the choice that is already set does nothing and returns `false`.
+- Clicking the current choice returns `false`.
 - If the variable equals none of the values, no button is lit.
-- For a long list of choices, `Dropdown` takes less room.
+- `Dropdown` takes less space when there are many choices.

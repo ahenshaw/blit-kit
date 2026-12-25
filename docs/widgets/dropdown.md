@@ -1,9 +1,9 @@
 # Using `Dropdown`
 
-`Dropdown` picks one of a list of options. It needs the `stateful` feature.
-Your app keeps two things: the index of the chosen option, and a
-`DropdownState`, which holds whether the list is open and how far it is
-scrolled. Building it returns `true` in the frame the choice changes.
+`Dropdown` selects one option from a list. It requires the `stateful` feature.
+Your app stores the index of the selected option and a `DropdownState`, which
+records whether the list is open and its scroll position. `build` returns `true`
+in the frame the selection changes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/dropdown-dark.png">
@@ -34,16 +34,16 @@ fn mode<C: KitContext>(row: &mut Flex<'_, C>, settings: &mut Settings) {
 | Option | Default | Effect |
 |---|---|---|
 | `width` | `160.0` | Width of the button and the list |
-| `max_height` | `240.0` | Tallest the list gets before it scrolls |
+| `max_height` | `240.0` | Maximum height of the list before it scrolls |
 | `enabled` | `true` | When `false`, the button is dim and the list is closed |
 
 ## Notes
 
 - Give each dropdown its own `DropdownState`.
-- Picking an option closes the list, and so does a click outside it. Picking
-  the option already chosen returns `false`.
-- The list opens with the chosen option in view. It opens above the button
-  when there is no room below, and is never taller than the window.
-- An option too long for the button is cut short with an ellipsis.
-- If the index is past the end of the options, the button is blank.
-- `DropdownState::is_open` tells whether the list is open.
+- Selecting an option or clicking outside the list closes it. Selecting the
+  current option returns `false`.
+- The list opens with the current option in view. It opens above the button if
+  there is no room below, and its height is limited to the window's.
+- Options too long for the button are truncated with an ellipsis.
+- If the index is out of range, the button is blank.
+- `DropdownState::is_open` returns whether the list is open.

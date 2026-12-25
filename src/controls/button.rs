@@ -11,19 +11,17 @@ use crate::{Flex, KitContext, Theme, paint, theme};
 /// How much a button stands out.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonVariant {
-    /// The theme's control face, outlined.
+    /// The theme's control color with an outline.
     #[default]
     Default,
-    /// Filled with the accent: the one action a view is for.
+    /// Filled with the accent color, for the main action in a view.
     Primary,
-    /// No face until the pointer is over it, for toolbars and lists.
+    /// No background until hovered, for toolbars and lists.
     Subtle,
 }
 
 blit::builder! {
-    /// A button with a text label, as wide as the label and at least the
-    /// theme's control height. Returns blit's press response; `clicked` is
-    /// the one to act on.
+    /// A push button with a text label.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/button.md")]
     pub struct Button<'a> {
@@ -31,10 +29,10 @@ blit::builder! {
         variant: ButtonVariant = ButtonVariant::Default,
         /// Drawn dim, and never clicked.
         enabled: bool = true,
-        /// Lit as if on, like the current tab or a pressed toggle.
+        /// Tinted with the accent, for the current tab or a toggle that is on.
         selected: bool = false,
-        /// Put the label at the left, not in the middle, for a column of
-        /// wide buttons. A label with no room is cut short with an ellipsis.
+        /// Align the label left, for a column of wide buttons. A label that
+        /// does not fit is truncated with an ellipsis.
         left_aligned: bool = false,
     }
 }

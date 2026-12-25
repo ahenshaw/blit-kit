@@ -1,4 +1,4 @@
-//! One of a set of choices.
+//! A radio button.
 
 use blit::{Sides, Ui, Widget};
 use blit_widget::interact;
@@ -6,9 +6,7 @@ use blit_widget::layout::{Align, Justify, flex};
 
 use crate::{KitContext, paint, theme};
 
-/// A round button that shows whether `current` is `value`, and makes it so
-/// when clicked. Give each choice its own `Radio` over the same `current`.
-/// Returns whether it changed `current`.
+/// A radio button, for selecting one of a group of choices.
 #[doc = ""]
 #[doc = include_str!("../../docs/widgets/radio.md")]
 pub struct Radio<'a, T> {

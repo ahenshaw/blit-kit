@@ -1,7 +1,6 @@
 # Using `Label`
 
-`Label` draws text in the theme's colors. It takes no input and returns
-nothing.
+`Label` draws text in the theme's colors.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/label-dark.png">
@@ -28,15 +27,14 @@ fn status<C: KitContext>(column: &mut Flex<'_, C>, free: &str) {
 |---|---|---|
 | `size` | `TextSize::Body` | `Small`, `Body` or `Heading`, sized by the theme's `small_size`, `text_size` and `heading_size` |
 | `weak` | `false` | Uses the theme's weak color, for hints |
-| `color` | the theme's | A color of its own, which wins over `weak` |
-| `wrap` | `false` | Wraps at word boundaries instead of cutting the text short |
+| `color` | the theme's | Text color. Overrides `weak` |
+| `wrap` | `false` | Wraps at word boundaries. Without it, the label is a single line |
 
-`Label::heading(text)` is a label in the heading size. `Label::caption(text)`
-is small and weak.
+`Label::heading(text)` creates a label in the heading size.
+`Label::caption(text)` creates a small label in the weak color.
 
 ## Notes
 
-- Without `wrap`, a label is one line, and ends in an ellipsis if there is not
-  enough room for it.
-- A wrapped label needs a limited width, such as a column that stretches its
-  children or a `constrain` around the label.
+- Single-line labels are truncated with an ellipsis if they do not fit.
+- Wrapped labels need a bounded width. Put them in a column that stretches its
+  children, or set a width with `constrain`.

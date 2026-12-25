@@ -1,4 +1,4 @@
-//! A value along a track.
+//! A slider.
 
 use alloc::format;
 
@@ -11,20 +11,18 @@ use blit_widget::layout::{Align, flex};
 use crate::{KitContext, paint, theme};
 
 blit::builder! {
-    /// A knob on a track from `min` to `max`. Pressing the track moves the
-    /// knob there, and dragging carries it along. Returns whether `value`
-    /// changed, which it never does if the range is infinite or NaN.
+    /// A slider that edits a number between `min` and `max`.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/slider.md")]
     pub struct Slider<'a> {
         new(value: &'a mut f32, min: f32, max: f32),
-        /// Values snap to steps of this counted up from `min`; 0 for none.
+        /// Step size, counted from `min`. 0 disables stepping.
         step: f32 = 0.0,
         /// The track's length.
         width: f32 = 160.0,
         /// Show the value after the track.
         show_value: bool = true,
-        /// Digits after the point in the value shown.
+        /// Decimal places in the displayed value.
         decimals: usize = 2,
         enabled: bool = true,
     }

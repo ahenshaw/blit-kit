@@ -1,4 +1,4 @@
-//! Text.
+//! Text labels.
 
 use blit::{Ui, Widget};
 use blit_gui::color::Color;
@@ -27,16 +27,15 @@ impl TextSize {
 }
 
 blit::builder! {
-    /// Text in the theme's colors. One line, cut short with an ellipsis,
-    /// unless it [wraps](Self::wrap).
+    /// Text in the theme's colors.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/label.md")]
     pub struct Label<'a> {
         new(text: &'a str),
         size: TextSize = TextSize::Body,
-        /// In the theme's weak color, for hints and captions.
+        /// Use the theme's weak color, for hints and captions.
         weak: bool = false,
-        /// A color of its own, in place of the theme's.
+        /// Text color, overriding the theme's.
         #[into]
         color: Option<Color> = None,
         /// Wrap at word boundaries to the width given.

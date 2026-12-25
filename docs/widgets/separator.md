@@ -1,6 +1,6 @@
 # Using `Separator`
 
-`Separator` draws a thin line between things, in the theme's border color.
+`Separator` draws a thin horizontal or vertical line in the theme's border color.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/separator-dark.png">
@@ -29,11 +29,10 @@ fn editor<C: KitContext>(column: &mut Flex<'_, C>) {
 
 | Option | Default | Effect |
 |---|---|---|
-| `vertical` | `false` | Draws the line down instead of across |
+| `vertical` | `false` | Draws a vertical line |
 
 ## Notes
 
-- A horizontal separator is as wide as the space it is given.
-- A vertical separator is as tall as the space it is given, and at least about
-  as tall as a line of text.
-- It is as thick as the theme's `border_width`, and never thinner than 1.
+- Separators fill the space available along their length. Vertical ones are at
+  least 1.3 times the theme's `text_size`.
+- The thickness is the theme's `border_width`, with a minimum of 1.

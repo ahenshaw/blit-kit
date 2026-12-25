@@ -1,4 +1,4 @@
-//! A line of text to type in.
+//! A text input.
 
 use blit::{Constraints, Fit, Sides, Size, Ui, Widget};
 use blit_gui::color::Color;
@@ -9,25 +9,22 @@ use blit_widget::layout::{Align, flex};
 use crate::paint::style;
 use crate::{KitContext, paint, theme};
 
-/// The text being edited, its cursor and its undo history: `blit-gui-widget`'s
-/// text input state, kept by the caller between frames. Read it with
-/// `value()` and set it with `set_value`.
+/// The text, cursor and undo history of a [`TextField`], stored by the caller.
+/// Read the text with `value()` and replace it with `set_value`.
 pub type TextFieldState = blit_gui_widget::text_input::TextInputState;
 
 blit::builder! {
-    /// `blit-gui-widget`'s text input in a framed field that lights up while
-    /// it has focus. Returns the text input's response; `changed` is set on
-    /// the frame the text changes.
+    /// A single-line or multi-line text input.
     #[doc = ""]
     #[doc = include_str!("../../docs/widgets/text-field.md")]
     pub struct TextField<'a> {
         new(state: &'a mut TextFieldState),
-        /// Shown, weak, while the field is empty.
+        /// Shown in the weak color while the field is empty.
         placeholder: &'a str = "",
         width: f32 = 200.0,
-        /// Wrap and take Enter as a new line.
+        /// Wrap the text, and insert a new line on Enter.
         multiline: bool = false,
-        /// Drawn dim, and takes no focus, typing or selection.
+        /// If `false`, the text is dim and cannot be focused or edited.
         enabled: bool = true,
     }
 }

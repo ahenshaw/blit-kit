@@ -5,16 +5,14 @@ checkboxes, radio buttons, switches, sliders, dropdowns, text fields and more.
 
 ![The gallery example, in the dark theme](https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/gallery.png)
 
-`blit-widget` handles layout, input, popovers, scrolling and text editing, but
-draws nothing. blit-kit adds the drawing and builds on those parts: the
-dropdown uses `blit-widget`'s popover, the scroll panel its scroll area, and
-the text field `blit-gui-widget`'s text input. The crate is laid out like
-gpui-widgets.
+`blit-widget` provides unstyled layout, input, popovers, scrolling and text
+editing. blit-kit adds styled widgets on top of it and `blit-gui-widget`. The
+module layout follows gpui-widgets.
 
 ## Usage
 
 Each widget implements blit's `Widget`. Create it with its builder and pass
-it to `Ui::build`, which returns its response:
+it to `Ui::build`, which returns its response.
 
 ```rust
 use blit_kit::{Button, ButtonVariant, Checkbox, Flex, KitContext, Slider};
@@ -31,7 +29,7 @@ fn toolbar<C: KitContext>(row: &mut Flex<'_, C>, grid: &mut bool, zoom: &mut f32
 ```
 
 Widgets read their colors and sizes from a `Theme` held by the blit context.
-Wrap your context in `Themed` to give it one. With `blit-desktop`:
+Wrap your context in `Themed` to add one. For example, with `blit-desktop`:
 
 ```rust
 use blit_desktop::{DesktopContext, cpu};
@@ -45,8 +43,8 @@ fn context(graphics: cpu::Backend) -> Context {
 }
 ```
 
-The wrapped context is in the `context` field: `ui.context_mut().context.quit`,
-for example.
+The wrapped context is in the `context` field, so `quit` is at
+`ui.context_mut().context.quit`.
 
 `Theme` is a plain struct. Start from `Theme::dark()`, `Theme::light()` or
 `Theme::from_background(color)`, which derives the other colors from the
@@ -54,11 +52,10 @@ background, then change any fields you like. To switch themes, set the
 context's `theme` before building the widgets. To use another theme for part
 of a window, build that part inside `with_theme`.
 
-`Themed` works around any context that can draw rectangles, paths and text and
-has `blit-widget`'s settings. You can also implement `KitContext` for a context
-of your own instead.
+`Themed` can wrap any context that implements `Draw`. You can also implement
+`KitContext` for your own context type.
 
-To see every widget in both themes:
+To see the widgets in both themes, run the gallery:
 
 ```sh
 cargo run --example gallery
@@ -66,12 +63,12 @@ cargo run --example gallery
 
 ## Stateless and stateful widgets
 
-- **Stateless** widgets take the value they edit, such as a `&mut bool` or
-  `&mut f32`, and return whether it changed. blit stores any per-frame
-  interaction state, such as an active drag.
-- **Stateful** widgets need state that lasts between frames: whether a
-  dropdown is open, a panel's scroll offset, a text field's cursor. The app
-  owns that state and passes it in.
+Most widgets are stateless. Those that edit a value take a `&mut` reference to
+it and return whether it changed.
+
+`Dropdown`, `ScrollPanel` and `TextField` are stateful. Your app stores a state
+object for each one and passes it in every frame. It holds things like the
+scroll position or the text cursor.
 
 ## Features and embedded targets
 
@@ -85,8 +82,7 @@ The crate is `no_std` with `alloc`, like blit. The core builds for
 | `text-field` | yes | `TextField` | no |
 
 `text-field` requires `std` because `blit-gui-widget` does not declare
-`#![no_std]`, even though it uses only `core` and `alloc`. For an embedded
-target:
+`#![no_std]`. For embedded targets, turn it off:
 
 ```toml
 blit-kit = { git = "https://github.com/ahenshaw/blit-kit", default-features = false, features = ["stateful"] }
@@ -97,8 +93,8 @@ blit-kit = { git = "https://github.com/ahenshaw/blit-kit", default-features = fa
 The [widget guide](https://github.com/ahenshaw/blit-kit/blob/main/docs/widgets/README.md)
 has a page for each widget, with pictures, examples and options.
 
-Widgets are grouped into modules, and all are re-exported at the crate root:
-`blit_kit::Button` is `blit_kit::controls::button::Button`.
+All widgets are re-exported at the crate root, so you can write
+`blit_kit::Button` for `blit_kit::controls::button::Button`.
 
 | Module | Widgets |
 |---|---|
