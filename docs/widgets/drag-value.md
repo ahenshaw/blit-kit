@@ -4,10 +4,8 @@ Some numbers have no natural limits, such as the position of an object on a very
 large drawing. A slider cannot help there. A `DragValue` shows the number itself,
 and lets you pull it to the left or right.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/drag-value-dark.png">
-  <img alt="A number field, normal, hovered, being dragged and disabled" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/drag-value-light.png" width="448">
-</picture>
+<img alt="A number field, normal, hovered, being dragged and disabled, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/drag-value-light.png" width="448">
+<img alt="A number field, normal, hovered, being dragged and disabled, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/drag-value-dark.png" width="448">
 
 ```rust
 use blit_kit::{DragValue, Flex, KitContext};
@@ -52,14 +50,3 @@ may leave 12.3 on the screen and 12.34 in memory. If your program needs whole
 numbers, it should do the rounding.
 
 One thing is missing: the number cannot be typed in.
-
-## Exercise
-
-**\[M15\]** A value stands at 90, with a maximum of 100 and a speed of 1. The user drags right by 30 units, and then left by 25. Compare the obvious way with the way described above.
-
-<details>
-<summary>Answer</summary>
-
-The obvious way climbs to 100, sticks there, and then comes down by 25 to reach 75. But the pointer is 5 units to the *right* of where it started, so the value should have gone up! The other way gives 90 + 30 − 25 = 95.
-
-</details>

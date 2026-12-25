@@ -117,23 +117,3 @@ c (c (0.305306 c + 0.6821711) + 0.0125229)
 ```
 
 which needs only multiplication and addition.
-
-## Exercises
-
-**1.** **\[M10\]** What is the greatest possible contrast?
-
-<details>
-<summary>Answer</summary>
-
-Black against white gives 1.05/0.05 = 21.
-
-</details>
-
-**2.** **\[M15\]** Check that the polynomial does the right thing at *c* = 0 and *c* = 1.
-
-<details>
-<summary>Answer</summary>
-
-At 0 it vanishes, because of the factor *c* in front. At 1 it is the sum of the coefficients, 0.305306 + 0.6821711 + 0.0125229 = 1, exactly.
-
-</details>

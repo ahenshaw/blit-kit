@@ -3,10 +3,8 @@
 A `Link` is a button that has taken off its coat. Only the words remain, in a
 color that suggests they can be clicked.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/link-dark.png">
-  <img alt="A link, normal, hovered and disabled" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/link-light.png" width="390">
-</picture>
+<img alt="A link, normal, hovered and disabled, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/link-light.png" width="390">
+<img alt="A link, normal, hovered and disabled, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/link-dark.png" width="390">
 
 ```rust
 use blit_kit::{Flex, KitContext, Link};
@@ -31,14 +29,3 @@ program must do that.
 <img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> The color is six-tenths accent and four-tenths text. If that mixture is too
 faint to read on the theme's surface color, it is moved toward the text color
 until the contrast is at least 4.5.
-
-## Exercise
-
-**\[05\]** What color is a link while the pointer is over it?
-
-<details>
-<summary>Answer</summary>
-
-The color of ordinary text. It is the change that catches the eye, more than the color changed to.
-
-</details>

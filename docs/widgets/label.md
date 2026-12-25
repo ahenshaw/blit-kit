@@ -3,10 +3,8 @@
 A label puts words on the screen, and asks nothing in return. `Label` draws
 them in the theme's colors, in one of three sizes.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/label-dark.png">
-  <img alt="A heading, body text, a caption, a colored label, a label cut short and a wrapped label" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/label-light.png" width="260">
-</picture>
+<img alt="A heading, body text, a caption, a colored label, a label cut short and a wrapped label, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/label-light.png" width="260">
+<img alt="A heading, body text, a caption, a colored label, a label cut short and a wrapped label, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/label-dark.png" width="260">
 
 ```rust
 use blit_kit::{Flex, KitContext, Label};
@@ -41,14 +39,3 @@ small one in the weak color.
 <img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> A wrapped label must be told how wide it may be, for a line that is allowed
 to go on forever has no reason to break. Put the label in a column that
 stretches its children, or set the width with `constrain`.
-
-## Exercise
-
-**\[05\]** What is the color of `Label::caption("Hm").color(red)`?
-
-<details>
-<summary>Answer</summary>
-
-Red. A `color` that you ask for by name takes precedence over `weak`, although the label is still small.
-
-</details>

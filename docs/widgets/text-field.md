@@ -3,10 +3,8 @@
 Up to now the program has done the talking. A `TextField` lets the user reply, on
 one line or on several. It requires the `text-field` feature, which needs `std`.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-dark.png">
-  <img alt="A text field that is empty, focused, with text selected, and disabled" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-light.png" width="464">
-</picture>
+<img alt="A text field that is empty, focused, with text selected, and disabled, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-light.png" width="464">
+<img alt="A text field that is empty, focused, with text selected, and disabled, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-dark.png" width="464">
 
 ```rust
 use blit_kit::blit_widget::Clipboard;
@@ -43,10 +41,8 @@ you.
 With `multiline(true)`, long lines are broken between words, and the field grows
 to fit whatever is typed into it.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-multiline-dark.png">
-  <img alt="A field with two lines of text, the second one wrapped" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-multiline-light.png" width="292">
-</picture>
+<img alt="A field with two lines of text, the second one wrapped, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-multiline-light.png" width="292">
+<img alt="A field with two lines of text, the second one wrapped, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-multiline-dark.png" width="292">
 
 ```rust
 use blit_kit::blit_widget::Clipboard;
@@ -95,23 +91,3 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 
 On a Macintosh, use Cmd for the shortcuts, and Option for moving or deleting by
 word. Redo is Cmd+Shift+Z. Home and End are not bound.
-
-## Exercises
-
-**1.** **\[05\]** Why does a multi-line field not submit its text when Enter is pressed?
-
-<details>
-<summary>Answer</summary>
-
-Because Enter is needed for starting a new line. A key can have only one meaning at a time, so submission is moved to Ctrl+Enter.
-
-</details>
-
-**2.** **\[15\]** A program calls `set_value` in every frame, to keep the field in agreement with a string stored elsewhere. The text looks fine. What has the user lost?
-
-<details>
-<summary>Answer</summary>
-
-The ability to undo. Every call to `set_value` clears the history, since the old changes no longer apply to the new text. Call it only when the string has changed for some reason other than typing.
-
-</details>

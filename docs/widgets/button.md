@@ -3,10 +3,8 @@
 We begin with the button, because everybody knows what one is for. You build
 it, and in the same breath you ask whether it was clicked:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-dark.png">
-  <img alt="A primary Save button, a default Save as button and a subtle Cancel button" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-light.png" width="232">
-</picture>
+<img alt="A primary Save button, a default Save as button and a subtle Cancel button, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-light.png" width="232">
+<img alt="A primary Save button, a default Save as button and a subtle Cancel button, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-dark.png" width="232">
 
 ```rust
 use blit_kit::{Button, ButtonVariant, Flex, KitContext};
@@ -34,10 +32,8 @@ apart.
 
 ## Three strengths, five states
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-states-dark.png">
-  <img alt="Default, primary and subtle buttons, each normal, hovered, pressed, selected and disabled" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-states-light.png" width="520">
-</picture>
+<img alt="Default, primary and subtle buttons, each normal, hovered, pressed, selected and disabled, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-states-light.png" width="520">
+<img alt="Default, primary and subtle buttons, each normal, hovered, pressed, selected and disabled, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-states-dark.png" width="520">
 
 | Variant | Use it for |
 |---|---|
@@ -64,10 +60,8 @@ and has nothing brighter to put on.
 Buttons center their labels, which is pleasant in a row and untidy in a column.
 With `left_aligned` and `selected` you can make a respectable sidebar.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-left-aligned-dark.png">
-  <img alt="A sidebar of left-aligned buttons with the first one selected" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-left-aligned-light.png" width="212">
-</picture>
+<img alt="A sidebar of left-aligned buttons with the first one selected, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-left-aligned-light.png" width="212">
+<img alt="A sidebar of left-aligned buttons with the first one selected, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/button-left-aligned-dark.png" width="212">
 
 ```rust
 use blit_kit::{Button, ButtonVariant, Flex, KitContext};
@@ -102,23 +96,3 @@ You will nearly always want `clicked`. The other fields of
 
 <img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> There is one more field, called `contact`, which identifies the mouse or the
 finger responsible for the press.
-
-## Exercises
-
-**1.** **\[00\]** What does the user see if the function `actions` is called twice in the same frame, with the same row?
-
-<details>
-<summary>Answer</summary>
-
-Two complete sets of buttons, side by side, all of them working. Mentioning a thing twice makes two of it.
-
-</details>
-
-**2.** **\[10\]** The user presses the mouse on *Save*, thinks better of it, slides off the button, and lets go. What is `clicked`?
-
-<details>
-<summary>Answer</summary>
-
-It is false. A click is a press and a release, both over the button, so there is always a way to change one's mind.
-
-</details>

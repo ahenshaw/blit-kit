@@ -3,10 +3,8 @@
 Not everything needs to be seen all the time. A `Collapsing` section has a
 header, and a click on the header hides the contents or brings them back.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/collapsing-dark.png">
-  <img alt="A closed section, and the same section open with two checkboxes in it" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/collapsing-light.png" width="460">
-</picture>
+<img alt="A closed section, and the same section open with two checkboxes in it, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/collapsing-light.png" width="460">
+<img alt="A closed section, and the same section open with two checkboxes in it, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/collapsing-dark.png" width="460">
 
 ```rust
 use blit_kit::{Checkbox, Collapsing, Flex, KitContext};
@@ -30,14 +28,3 @@ so you can open the section yourself, or remember its state until tomorrow.
 <img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> While the section is closed, the closure is not called at all. For this
 reason `show` returns an `Option`: it is `Some` of whatever the closure returned,
 or `None` if there was nothing to show.
-
-## Exercise
-
-**\[15\]** A programmer writes `total += price` inside the closure, among the labels, and obtains a total that is sometimes too small. Explain.
-
-<details>
-<summary>Answer</summary>
-
-The arithmetic is done only when the section is open. Compute first, and display afterwards; a closure that may not be called is a poor place to keep the accounts.
-
-</details>

@@ -4,10 +4,8 @@ When there is more to show than there is room to show it, we look at the
 contents through a window. A `ScrollPanel` is such a window. It requires the
 `stateful` feature.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/scroll-panel-dark.png">
-  <img alt="A list of tracks scrolled part of the way down, with a thin scrollbar" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/scroll-panel-light.png" width="272">
-</picture>
+<img alt="A list of tracks scrolled part of the way down, with a thin scrollbar, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/scroll-panel-light.png" width="272">
+<img alt="A list of tracks scrolled part of the way down, with a thin scrollbar, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/scroll-panel-dark.png" width="272">
 
 ```rust
 use blit_kit::blit::{Constraints, Size};
@@ -51,14 +49,3 @@ A few remarks may save you some puzzlement:
 rather arrive without the journey. A call to `jump_to` before the panel has first
 been shown has no effect, because the panel does not yet know how tall its
 contents are.
-
-## Exercise
-
-**\[10\]** What goes wrong if one `ScrollState` is shared by two panels?
-
-<details>
-<summary>Answer</summary>
-
-Scrolling either one moves both. If their contents differ in height the two will also disagree about how far it is possible to go. Each panel deserves a state to itself.
-
-</details>

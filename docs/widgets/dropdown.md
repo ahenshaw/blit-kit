@@ -3,10 +3,8 @@
 A `Dropdown` offers a choice among many things in the space of one, at the price
 of an extra click. It requires the `stateful` feature.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/dropdown-dark.png">
-  <img alt="A closed dropdown, an open one with an option hovered, and a disabled one" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/dropdown-light.png" width="576">
-</picture>
+<img alt="A closed dropdown, an open one with an option hovered, and a disabled one, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/dropdown-light.png" width="576">
+<img alt="A closed dropdown, an open one with an option hovered, and a disabled one, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/dropdown-dark.png" width="576">
 
 ```rust
 use blit_kit::{Dropdown, DropdownState, Flex, KitContext};
@@ -53,23 +51,3 @@ have the height `n(h − 2) + 6`. It is given the smallest of that number, its
 like, it scrolls.
 
 <img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> To find out whether the list is open, call `DropdownState::is_open`.
-
-## Exercises
-
-**1.** **\[10\]** An impatient programmer writes `&mut DropdownState::default()` directly in the call, to avoid storing a state. What goes wrong?
-
-<details>
-<summary>Answer</summary>
-
-The state is born anew in every frame, and is born closed. A click opens the list, the state is thrown away, and in the next frame the list is closed again. The user concludes that the dropdown is broken, and the user is right.
-
-</details>
-
-**2.** **\[M10\]** With the usual `h = 26` and `max_height = 240`, how many options fit before the list must scroll?
-
-<details>
-<summary>Answer</summary>
-
-We need 24*n* + 6 ≤ 240, so *n* ≤ 9.75, and nine options fit.
-
-</details>
