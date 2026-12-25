@@ -1,10 +1,7 @@
 # The Widgets of blit-kit
 
-These pages describe the widgets one at a time, with pictures. They may be read
-in any order, though a newcomer might begin with
-[buttons](button.md), since the ideas introduced there are used everywhere else.
-The same pages are part of the API documentation, which you can read by saying
-`cargo doc --open`.
+These pages describe the widgets one at a time, with pictures. The same pages are
+part of the API documentation, which you can read by saying `cargo doc --open`.
 
 There is essentially one rule of grammar. You have a row or a column; you ask it
 for a child; you build a widget in the child:
@@ -23,29 +20,6 @@ program keeps between frames. The colors and sizes come from a
 <img alt="Dangerous bend" src="../images/bend.png" width="22"> This sign warns of a dangerous bend in the reasoning. The paragraph beside
 it may be skipped on first reading, and perhaps on the second. Two signs mean
 that the road is steeper still.
-
-## Display
-
-### [`Label`](label.md)
-
-Words, in three sizes.
-
-<img alt="Label in its different forms, in the light theme" src="../images/label-light.png" width="260">
-<img alt="Label in its different forms, in the dark theme" src="../images/label-dark.png" width="260">
-
-### [`Separator`](separator.md)
-
-A line, and nothing more.
-
-<img alt="Separator in its different forms, in the light theme" src="../images/separator-light.png" width="300">
-<img alt="Separator in its different forms, in the dark theme" src="../images/separator-dark.png" width="300">
-
-### [`ProgressBar`](progress-bar.md)
-
-For those who wait.
-
-<img alt="ProgressBar in its different forms, in the light theme" src="../images/progress-bar-light.png" width="300">
-<img alt="ProgressBar in its different forms, in the dark theme" src="../images/progress-bar-dark.png" width="300">
 
 ## Controls
 
@@ -97,6 +71,29 @@ A number with no limits, or with some.
 
 <img alt="DragValue in its different forms, in the light theme" src="../images/drag-value-light.png" width="448">
 <img alt="DragValue in its different forms, in the dark theme" src="../images/drag-value-dark.png" width="448">
+
+## Display
+
+### [`Label`](label.md)
+
+Words, in three sizes.
+
+<img alt="Label in its different forms, in the light theme" src="../images/label-light.png" width="260">
+<img alt="Label in its different forms, in the dark theme" src="../images/label-dark.png" width="260">
+
+### [`Separator`](separator.md)
+
+A line, and nothing more.
+
+<img alt="Separator in its different forms, in the light theme" src="../images/separator-light.png" width="300">
+<img alt="Separator in its different forms, in the dark theme" src="../images/separator-dark.png" width="300">
+
+### [`ProgressBar`](progress-bar.md)
+
+For those who wait.
+
+<img alt="ProgressBar in its different forms, in the light theme" src="../images/progress-bar-light.png" width="300">
+<img alt="ProgressBar in its different forms, in the dark theme" src="../images/progress-bar-dark.png" width="300">
 
 ## Containers
 
