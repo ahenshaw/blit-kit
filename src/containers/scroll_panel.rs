@@ -12,6 +12,8 @@ pub type ScrollState = blit_widget::scroll::ScrollState<f32>;
 blit::builder! {
     /// `blit-widget`'s scroll area, with a thin thumb in the theme's colors
     /// that floats over the content and darkens while held.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/scroll-panel.md")]
     pub struct ScrollPanel<'a> {
         new(state: &'a mut ScrollState),
         /// How far one notch of the wheel goes, against blit's default.

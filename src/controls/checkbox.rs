@@ -12,6 +12,8 @@ const BOX: f32 = 1.0;
 blit::builder! {
     /// A box that shows `value` and flips it when clicked, with a label
     /// beside it that can be clicked too. Returns whether it flipped.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/checkbox.md")]
     pub struct Checkbox<'a> {
         new(value: &'a mut bool, text: &'a str),
         enabled: bool = true,

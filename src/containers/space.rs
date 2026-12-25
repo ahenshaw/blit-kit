@@ -1,4 +1,6 @@
 //! Empty room in a row or column.
+#![doc = ""]
+#![doc = include_str!("../../docs/widgets/space.md")]
 
 use blit_widget::layout::flex;
 

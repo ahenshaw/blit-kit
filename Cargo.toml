@@ -29,6 +29,9 @@ blit-gui-widget = { git = "https://github.com/nicoburniske/blit", rev = "9bf8ea9
 [dev-dependencies]
 blit-desktop = { git = "https://github.com/nicoburniske/blit", rev = "9bf8ea90616853420733252c499ee31be42e14fb", features = ["cpu"] }
 blit-text-parley = { git = "https://github.com/nicoburniske/blit", rev = "9bf8ea90616853420733252c499ee31be42e14fb" }
+# The screenshots example draws into memory with this and writes it as PNG.
+blit-cpu = { git = "https://github.com/nicoburniske/blit", rev = "9bf8ea90616853420733252c499ee31be42e14fb" }
+png = "0.18"
 
 # blit-desktop builds winit and softbuffer for Wayland only. Naming them here
 # with X11 as well turns that on in the same crates, so the gallery opens on
@@ -39,4 +42,8 @@ softbuffer = { version = "0.4.8", default-features = false, features = ["x11", "
 
 [[example]]
 name = "gallery"
+required-features = ["text-field"]
+
+[[example]]
+name = "screenshots"
 required-features = ["text-field"]

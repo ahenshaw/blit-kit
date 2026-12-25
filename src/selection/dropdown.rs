@@ -30,6 +30,8 @@ blit::builder! {
     /// options; picking one sets `selected` and closes the list, as does a
     /// click anywhere else. Uses `blit-widget`'s popover. Returns whether
     /// `selected` changed.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/dropdown.md")]
     pub struct Dropdown<'a> {
         new(state: &'a mut DropdownState, options: &'a [&'a str], selected: &'a mut usize),
         width: f32 = 160.0,

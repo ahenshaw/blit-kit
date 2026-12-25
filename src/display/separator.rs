@@ -7,6 +7,8 @@ use crate::{KitContext, paint, theme};
 blit::builder! {
     /// A line across the space it is given, or down it if
     /// [vertical](Self::vertical), in the theme's border color.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/separator.md")]
     pub struct Separator {
         new(),
         vertical: bool = false,

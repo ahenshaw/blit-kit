@@ -10,6 +10,8 @@ use crate::{Flex, KitContext, paint, theme};
 blit::builder! {
     /// A column on the theme's surface color, outlined and padded, holding
     /// whatever [`show`](Self::show) puts in it.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/panel.md")]
     pub struct Panel {
         new(),
         /// A color of its own, in place of the theme's surface.

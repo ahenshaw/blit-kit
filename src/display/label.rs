@@ -29,6 +29,8 @@ impl TextSize {
 blit::builder! {
     /// Text in the theme's colors. One line, cut short with an ellipsis,
     /// unless it [wraps](Self::wrap).
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/label.md")]
     pub struct Label<'a> {
         new(text: &'a str),
         size: TextSize = TextSize::Body,

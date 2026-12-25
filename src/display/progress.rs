@@ -8,6 +8,8 @@ use crate::{KitContext, paint, theme};
 
 blit::builder! {
     /// A bar filled `fraction` of the way, from 0 to 1, in the accent.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/progress-bar.md")]
     pub struct ProgressBar {
         new(fraction: f32),
         width: f32 = 160.0,

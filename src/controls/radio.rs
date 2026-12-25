@@ -9,6 +9,8 @@ use crate::{KitContext, paint, theme};
 /// A round button that shows whether `current` is `value`, and makes it so
 /// when clicked. Give each choice its own `Radio` over the same `current`.
 /// Returns whether it changed `current`.
+#[doc = ""]
+#[doc = include_str!("../../docs/widgets/radio.md")]
 pub struct Radio<'a, T> {
     pub current: &'a mut T,
     pub value: T,

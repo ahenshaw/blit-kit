@@ -24,6 +24,8 @@ blit::builder! {
     /// A button with a text label, as wide as the label and at least the
     /// theme's control height. Returns blit's press response; `clicked` is
     /// the one to act on.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/button.md")]
     pub struct Button<'a> {
         new(text: &'a str),
         variant: ButtonVariant = ButtonVariant::Default,

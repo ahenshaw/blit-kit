@@ -10,6 +10,8 @@ use crate::{KitContext, paint, theme};
 blit::builder! {
     /// A line of text in the accent that brightens under the pointer, like
     /// a link. Returns whether it was clicked.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/link.md")]
     pub struct Link<'a> {
         new(text: &'a str),
         /// Drawn dim, and never clicked.

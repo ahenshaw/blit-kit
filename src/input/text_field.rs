@@ -18,6 +18,8 @@ blit::builder! {
     /// `blit-gui-widget`'s text input in a framed field that lights up while
     /// it has focus. Returns the text input's response; `changed` is set on
     /// the frame the text changes.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/text-field.md")]
     pub struct TextField<'a> {
         new(state: &'a mut TextFieldState),
         /// Shown, weak, while the field is empty.

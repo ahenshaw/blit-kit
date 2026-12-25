@@ -3,7 +3,7 @@
 Themed widgets for [blit](https://github.com/nicoburniske/blit): buttons,
 checkboxes, radio buttons, switches, sliders, dropdowns, text fields and more.
 
-![The gallery example, in the dark theme](docs/gallery.png)
+![The gallery example, in the dark theme](https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/gallery.png)
 
 `blit-widget` handles layout, input, popovers, scrolling and text editing, but
 draws nothing. blit-kit adds the drawing and builds on those parts: the
@@ -93,6 +93,9 @@ blit-kit = { git = "https://github.com/ahenshaw/blit-kit", default-features = fa
 ```
 
 ## Widgets
+
+The [widget guide](https://github.com/ahenshaw/blit-kit/blob/main/docs/widgets/README.md)
+has a page for each widget, with pictures, examples and options.
 
 Widgets are grouped into modules, and all are re-exported at the crate root:
 `blit_kit::Button` is `blit_kit::controls::button::Button`.

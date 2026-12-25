@@ -4,6 +4,8 @@
 //! or [`Theme::from_background`], then change any field. Widgets read it from
 //! the blit context, through [`KitContext::theme`]; [`Themed`] adds one to
 //! any context, and [`with_theme`] swaps it for part of a window.
+#![doc = ""]
+#![doc = include_str!("../docs/widgets/theme.md")]
 
 use core::mem;
 use core::panic::Location;

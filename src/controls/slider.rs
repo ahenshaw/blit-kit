@@ -14,6 +14,8 @@ blit::builder! {
     /// A knob on a track from `min` to `max`. Pressing the track moves the
     /// knob there, and dragging carries it along. Returns whether `value`
     /// changed, which it never does if the range is infinite or NaN.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/slider.md")]
     pub struct Slider<'a> {
         new(value: &'a mut f32, min: f32, max: f32),
         /// Values snap to steps of this counted up from `min`; 0 for none.

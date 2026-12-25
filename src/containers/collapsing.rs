@@ -11,6 +11,8 @@ use crate::{Flex, KitContext, paint, theme};
 blit::builder! {
     /// A header with an arrow that opens and closes what is below it.
     /// Whether it is open is `open`, which the caller keeps.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/collapsing.md")]
     pub struct Collapsing<'a> {
         new(title: &'a str, open: &'a mut bool),
         /// How far the body is set in from the header.

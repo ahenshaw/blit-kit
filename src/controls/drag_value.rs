@@ -13,6 +13,8 @@ blit::builder! {
     /// `speed` a pixel. It follows the pointer from where the drag began, so
     /// going past a limit and back returns to the same number. The value
     /// keeps the fractions a slow drag adds; only what is shown is rounded. Returns whether it changed.
+    #[doc = ""]
+    #[doc = include_str!("../../docs/widgets/drag-value.md")]
     pub struct DragValue<'a> {
         new(value: &'a mut f64),
         speed: f64 = 1.0,
