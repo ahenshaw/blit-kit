@@ -33,7 +33,7 @@ blit::builder! {
     pub struct Label<'a> {
         new(text: &'a str),
         size: TextSize = TextSize::Body,
-        /// Use the theme's weak color, for hints and captions.
+        /// Use the theme's weak color.
         weak: bool = false,
         /// Text color, overriding the theme's.
         #[into]

@@ -81,8 +81,9 @@ The crate is `no_std` with `alloc`, like blit. The core builds for
 | `stateful` | yes | `Dropdown`, `ScrollPanel` | yes |
 | `text-field` | yes | `TextField` | no |
 
-`text-field` requires `std` because `blit-gui-widget` does not declare
-`#![no_std]`. For embedded targets, turn it off:
+`text-field` requires `std` because the pinned version of `blit-gui-widget` does
+not declare `#![no_std]`. Newer versions of blit do, so this will change when
+blit-kit upgrades. For embedded targets, turn it off:
 
 ```toml
 blit-kit = { git = "https://github.com/ahenshaw/blit-kit", default-features = false, features = ["stateful"] }

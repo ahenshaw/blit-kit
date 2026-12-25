@@ -16,8 +16,9 @@ default = ["stateful", "text-field"]
 # Widgets whose state outlives a frame and lives with the caller: a dropdown
 # and a scroll panel. Still no_std.
 stateful = []
-# A text field, over blit-gui-widget's text input. That crate does not
-# declare #![no_std] yet, so this needs std; leave it off on embedded.
+# A text field, over blit-gui-widget's text input. The pinned version of that
+# crate does not declare #![no_std], so this needs std; leave it off on
+# embedded. blit added it in f607e5f.
 text-field = ["stateful", "dep:blit-gui-widget"]
 
 [dependencies]

@@ -74,9 +74,8 @@ pub mod input {
 #[cfg(feature = "text-field")]
 pub use input::text_field::{TextField, TextFieldState};
 
-/// What the kit draws with: rectangles, paths and text, and the tuning
-/// `blit-widget`'s interactions read. Every context from `blit-desktop`
-/// qualifies, with either renderer.
+/// A context that can draw rectangles, paths and text, and has the settings
+/// `blit-widget` needs. Contexts from `blit-desktop` implement it.
 pub trait Draw:
     blit_gui::Context
     + blit_widget::Context
@@ -95,18 +94,17 @@ impl<C> Draw for C where
 {
 }
 
-/// A blit context the kit's widgets can be built in: one that can [`Draw`],
-/// and holds the [`Theme`] to draw with. Wrap a context in [`Themed`] to make
-/// it one, or implement this for a context of your own.
+/// A blit context that can [`Draw`] and has a [`Theme`]. Wrap a context in
+/// [`Themed`], or implement this trait for your own context type.
 pub trait KitContext: Draw {
-    /// The theme widgets draw with, read as each is built.
+    /// The current theme. Widgets read it when they are built.
     fn theme(&self) -> &Theme;
 
-    /// The theme, to change it for whatever is built next.
+    /// Mutable access to the theme. Changes apply to widgets built afterwards.
     fn theme_mut(&mut self) -> &mut Theme;
 }
 
-/// A row or column being filled, as `blit-widget`'s flex layout gives it.
+/// A row or column from `blit-widget`'s flex layout.
 pub type Flex<'a, C> = blit::Ui<'a, C, blit::state::Open<blit_widget::layout::flex::Layout<f32>>>;
 
 pub(crate) mod paint;

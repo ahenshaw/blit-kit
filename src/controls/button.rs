@@ -8,15 +8,15 @@ use blit_widget::layout::{Align, Justify, flex};
 use crate::theme::{State, mix};
 use crate::{Flex, KitContext, Theme, paint, theme};
 
-/// How much a button stands out.
+/// The appearance of a [`Button`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonVariant {
     /// The theme's control color with an outline.
     #[default]
     Default,
-    /// Filled with the accent color, for the main action in a view.
+    /// Filled with the accent color.
     Primary,
-    /// No background until hovered, for toolbars and lists.
+    /// No background until hovered, pressed or selected.
     Subtle,
 }
 
@@ -29,10 +29,10 @@ blit::builder! {
         variant: ButtonVariant = ButtonVariant::Default,
         /// Drawn dim, and never clicked.
         enabled: bool = true,
-        /// Tinted with the accent, for the current tab or a toggle that is on.
+        /// Tinted with the accent color. Has no effect on `Primary` buttons.
         selected: bool = false,
-        /// Align the label left, for a column of wide buttons. A label that
-        /// does not fit is truncated with an ellipsis.
+        /// Align the label left. A label that does not fit is truncated with
+        /// an ellipsis.
         left_aligned: bool = false,
     }
 }

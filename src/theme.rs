@@ -19,24 +19,24 @@ use crate::KitContext;
 /// Colors and sizes for every widget in the kit.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Theme {
-    /// Behind everything: the window.
+    /// Window background.
     pub background: Color,
-    /// Panels, cards and popups, one step off the background.
+    /// Background of panels and popups.
     pub surface: Color,
     /// Outlines and separators.
     pub border: Color,
-    /// A button's face.
+    /// Background of buttons and other controls.
     pub control: Color,
-    /// A control under the pointer.
+    /// Background of a hovered control.
     pub control_hover: Color,
-    /// A control being pressed.
+    /// Background of a pressed control.
     pub control_active: Color,
-    /// Where a value goes: a text field, a slider's track, an empty checkbox.
+    /// Background of text fields, slider tracks and empty checkboxes.
     pub field: Color,
     pub text: Color,
-    /// Hints, placeholders and anything disabled.
+    /// Text of hints, placeholders and disabled controls.
     pub text_weak: Color,
-    /// What is on, chosen or focused.
+    /// Color of selected and focused controls.
     pub accent: Color,
     /// Text and marks drawn on the accent.
     pub on_accent: Color,
@@ -51,7 +51,7 @@ pub struct Theme {
     pub border_width: f32,
     /// The height of a button, a field or a dropdown.
     pub control_height: f32,
-    /// Space between a control's edge and its label, across and down.
+    /// Horizontal and vertical padding inside controls.
     pub padding_x: f32,
     pub padding_y: f32,
     /// Space between the parts of a widget, like a checkbox and its label.
@@ -87,12 +87,12 @@ impl Theme {
         Self::from_background(Color::rgb(0xF0, 0xF0, 0xF0))
     }
 
-    /// A theme worked out from the window's color. Text takes whichever of
-    /// near-white and near-black reads better on it, or pure white or black
-    /// if neither reads well. Surfaces step from the background towards the
-    /// text, lighter on a dark background and darker on a light one, unless
-    /// it is so close to mid-gray that they have to step away to stay
-    /// readable.
+    /// A theme derived from the window's background color. Text is near-white
+    /// or near-black, whichever has the higher contrast with the background,
+    /// or pure white or black if that contrast is below 4.5. Surfaces are
+    /// lighter than a dark background and darker than a light one. Near
+    /// mid-gray this is reversed if text on a pressed control would otherwise
+    /// have a contrast below 4.5.
     pub fn from_background(background: Color) -> Self {
         let near_white = Color::rgb(0xE6, 0xE6, 0xE6);
         let near_black = Color::rgb(0x1E, 0x1E, 0x1E);
@@ -158,7 +158,8 @@ impl Theme {
         }
     }
 
-    /// This theme with another accent.
+    /// This theme with another accent color. Sets `on_accent` to white or black
+    /// depending on the accent's luminance.
     pub fn with_accent(mut self, accent: Color) -> Self {
         self.accent = accent;
         self.on_accent = if luminance(accent) < 0.6 {
@@ -174,7 +175,7 @@ impl Theme {
         luminance(self.text) > luminance(self.background)
     }
 
-    /// The fill of a control in the state it is in.
+    /// The background color of a control in the given state.
     pub fn control_fill(&self, state: State) -> Color {
         if !state.enabled {
             mix(self.control, self.surface, 0.5)
@@ -189,7 +190,7 @@ impl Theme {
         }
     }
 
-    /// The color of a control's label in the state it is in.
+    /// The label color of a control in the given state.
     pub fn control_text(&self, state: State) -> Color {
         if !state.enabled {
             return self.text_weak;
@@ -229,8 +230,7 @@ pub(crate) fn of<C: KitContext, S>(ui: &Ui<'_, C, S>) -> Theme {
     *ui.context().theme()
 }
 
-/// Build `content` in `ui` with `theme` in place of the context's own, which
-/// is put back after.
+/// Build `content` in `ui` using `theme`, then restore the previous theme.
 pub fn with_theme<C: KitContext, S, R>(
     ui: &mut Ui<'_, C, S>,
     theme: Theme,
@@ -242,8 +242,8 @@ pub fn with_theme<C: KitContext, S, R>(
     result
 }
 
-/// A blit context with a theme beside it, which makes it a [`KitContext`].
-/// Everything else goes to `context`.
+/// Adds a theme to a blit context, making it a [`KitContext`]. Everything else
+/// is forwarded to `context`.
 ///
 /// With `blit-desktop`, use `Themed<DesktopContext<G>>` as the application's
 /// context.
@@ -328,13 +328,13 @@ impl<C: AsMut<T>, T> AsMut<T> for Themed<C> {
     }
 }
 
-/// What a control is doing this frame, for the theme to color it by.
+/// The state of a control, which determines its colors.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct State {
     pub enabled: bool,
     pub hovered: bool,
     pub pressed: bool,
-    /// On, chosen, or the current tab.
+    /// Whether the control is selected or switched on.
     pub selected: bool,
 }
 
@@ -390,8 +390,8 @@ pub fn mix(a: Color, b: Color, t: f32) -> Color {
     )
 }
 
-/// How light `color` looks, from 0 to 1. Rec. 601 weights, which are close
-/// enough to choose between light and dark text and need no gamma.
+/// The approximate brightness of `color`, from 0 to 1, using Rec. 601 weights
+/// without gamma correction.
 pub fn luminance(color: Color) -> f32 {
     (0.299 * f32::from(color.red) + 0.587 * f32::from(color.green) + 0.114 * f32::from(color.blue))
         / 255.0
