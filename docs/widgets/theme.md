@@ -1,7 +1,6 @@
 # Themes
 
-Every widget consults the `Theme` in the blit context for its colors and sizes.
-If you dislike the way something looks, this is the page you want.
+Widgets read their colors and sizes from the `Theme` in the blit context.
 
 <img alt="The same panel in the dark theme, the light theme, a theme from a navy background and a dark theme with a green accent" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/theme.png" width="424">
 
@@ -11,9 +10,8 @@ If you dislike the way something looks, this is the page you want.
 | `Theme::light()` | Dark text on light gray |
 | `Theme::from_background(color)` | Other colors derived from the background color |
 
-You can say `with_accent(color)` to change the accent of any theme; the text
-drawn on the accent becomes white or black, whichever suits it. And if you want
-to adjust something else, by all means do so, for every field is public.
+`with_accent(color)` changes the accent color and sets `on_accent` to white or
+black to match. All fields are public and can be set directly.
 
 ```rust
 use blit_kit::Theme;
@@ -30,9 +28,8 @@ fn roomy() -> Theme {
 
 ## Changing the theme
 
-Set the theme before building the widgets that are to use it. The background of
-the window is your program's responsibility, and the theme merely suggests a
-color for it.
+Set the context's theme before building widgets. Your app draws the window's
+background.
 
 ```rust
 use blit_kit::blit::Ui;
@@ -49,9 +46,8 @@ fn window<C: KitContext>(mut ui: Ui<'_, C>, dark: bool) {
 }
 ```
 
-To use a different theme in one corner of the window, call `with_theme`. It puts
-the old theme back when it has finished, as a considerate guest replaces the
-books on the shelf.
+Use `with_theme` to change the theme for part of a window. It restores the
+previous theme afterwards.
 
 ```rust
 use blit_kit::{Button, ButtonVariant, Flex, KitContext, with_theme};
@@ -90,30 +86,3 @@ fn delete<C: KitContext>(row: &mut Flex<'_, C>) {
 | `control_height` | `26` | Buttons, fields and dropdowns |
 | `padding_x`, `padding_y` | `10`, `4` | Horizontal and vertical padding inside controls |
 | `gap` | `6` | Space between the parts of a widget |
-
-## How readable is a color?
-
-<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> A program cannot know whether a color is readable, but it can measure
-*contrast*. Let `L` be the amount of light a color gives off, where black is 0 and
-white is 1. The W3C's guidelines for web pages define the contrast of two colors,
-the first one lighter, as
-
-```text
-C = (L₁ + 0.05) / (L₂ + 0.05)
-```
-
-They ask for `C ≥ 4.5` in ordinary text. When `from_background` finds that a color
-has too little contrast, it moves the color toward that of the text until there is
-enough.
-
-<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> <img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> To find `L`, each channel must be converted from the sRGB scale, which was
-designed for eyes, to one that is proportional to light. The official conversion
-involves the power 2.4. But blit-kit also runs on small machines with no
-operating system, where Rust's `core` library offers no power function; so for a
-channel `c` between 0 and 1 it uses
-
-```text
-c (c (0.305306 c + 0.6821711) + 0.0125229)
-```
-
-which needs only multiplication and addition.

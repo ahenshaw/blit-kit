@@ -1,8 +1,8 @@
-# Sliders
+# `Slider`
 
-A `Slider` is a picture of an interval, with a knob on it. That sounds simple
-enough, but there is a small trap at each end of the track, and it is
-instructive to see how they are avoided.
+`Slider` edits an `f32` between a minimum and a maximum. Press anywhere on the
+track to move the knob there, or drag it. `build` returns `true` in each frame
+the value changes.
 
 <img alt="Sliders: the default, one with steps, one without its value shown and a disabled one, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/slider-light.png" width="330">
 <img alt="Sliders: the default, one with steps, one without its value shown and a disabled one, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/slider-dark.png" width="330">
@@ -20,9 +20,6 @@ fn rating<C: KitContext>(column: &mut Flex<'_, C>, volume: &mut f32, stars: &mut
 }
 ```
 
-Press anywhere on the track and the knob goes there; keep holding, and the knob
-follows. In each frame that the value changes, `build` returns `true`.
-
 ## Options
 
 | Option | Default | Effect |
@@ -33,38 +30,11 @@ follows. In each frame that the value changes, `build` returns `true`.
 | `decimals` | `2` | Decimal places in the displayed value |
 | `enabled` | `true` | When `false`, the filled part is gray and the knob does not move |
 
-The option called `decimals` changes only what is displayed. To round the value,
-use `step`.
+## Notes
 
-## The ends of the track
-
-If the center of the knob could go to the very end of the track, half the knob
-would hang over the edge. Therefore the center keeps half a knob's width away
-from each end.
-
-<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> Let the track be `w` units wide with its left edge at `l`, let the knob be
-`k` units wide, and let the pointer be at `x`. The slider computes
-
-```text
-t = (x − l − k/2) / (w − k),  clamped to 0 ≤ t ≤ 1
-v = min + (max − min) t
-```
-
-The clamping lets a pointer that has wandered beyond the end of the track still
-ask for the extreme value, which is what its owner surely had in mind.
-
-<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> <img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> With a step `s > 0`, the value is then rounded to the nearest step,
-counting from `min` and not from zero:
-
-```text
-v′ = min + s ⌊(v − min)/s + 1/2⌋
-```
-
-It is clamped to the range once more, because rounding can carry `v′` past
-the end whenever `s` does not divide `max − min`.
-
-<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> If your program supplies a value outside the range, the slider leaves it
-alone until the user moves the knob. If the range itself is infinite or NaN, the
-slider never changes the value at all. Numbers without natural limits are
-better served by a
-[`DragValue`](https://github.com/ahenshaw/blit-kit/blob/main/docs/widgets/drag-value.md).
+- `decimals` only affects the displayed text. Use `step` to round the value.
+- If `min` is greater than `max`, the slider runs from high to low.
+- A value outside the range is unchanged until the user moves the slider. Until
+  then the knob is drawn at the nearest end.
+- If the range is infinite or NaN, the slider never changes the value.
+- Use `DragValue` for numbers without a fixed range.

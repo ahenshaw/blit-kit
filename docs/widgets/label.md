@@ -1,7 +1,6 @@
-# Labels
+# `Label`
 
-A label puts words on the screen, and asks nothing in return. `Label` draws
-them in the theme's colors, in one of three sizes.
+`Label` draws text in the theme's colors.
 
 <img alt="A heading, body text, a caption, a colored label, a label cut short and a wrapped label, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/label-light.png" width="260">
 <img alt="A heading, body text, a caption, a colored label, a label cut short and a wrapped label, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/label-dark.png" width="260">
@@ -20,22 +19,19 @@ fn status<C: KitContext>(column: &mut Flex<'_, C>, free: &str) {
 }
 ```
 
-If the words do not fit on the line, the label ends in an ellipsis... like
-that. Say `wrap(true)` and it will break the line between words instead.
-
 ## Options
 
 | Option | Default | Effect |
 |---|---|---|
 | `size` | `TextSize::Body` | `Small`, `Body` or `Heading`, sized by the theme's `small_size`, `text_size` and `heading_size` |
-| `weak` | `false` | Uses the theme's weak color, for hints |
+| `weak` | `false` | Uses the theme's weak color |
 | `color` | the theme's | Text color. Overrides `weak` |
 | `wrap` | `false` | Wraps at word boundaries. Without it, the label is a single line |
 
-Two abbreviations are provided, since programmers are fond of them:
-`Label::heading(text)` makes a large label, and `Label::caption(text)` makes a
-small one in the weak color.
+`Label::heading(text)` creates a label in the heading size.
+`Label::caption(text)` creates a small label in the weak color.
 
-<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> A wrapped label must be told how wide it may be, for a line that is allowed
-to go on forever has no reason to break. Put the label in a column that
-stretches its children, or set the width with `constrain`.
+Single-line labels are truncated with an ellipsis if they do not fit.
+
+Wrapped labels need a bounded width. Put them in a column that stretches its
+children, or set a width with `constrain`.

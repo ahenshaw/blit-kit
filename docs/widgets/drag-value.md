@@ -1,8 +1,8 @@
-# Draggable numbers
+# `DragValue`
 
-Some numbers have no natural limits, such as the position of an object on a very
-large drawing. A slider cannot help there. A `DragValue` shows the number itself,
-and lets you pull it to the left or right.
+`DragValue` edits an `f64` by dragging left and right. Unlike `Slider`, it works
+without a minimum and maximum. `build` returns `true` in each frame the value
+changes.
 
 <img alt="A number field, normal, hovered, being dragged and disabled, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/drag-value-light.png" width="448">
 <img alt="A number field, normal, hovered, being dragged and disabled, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/drag-value-dark.png" width="448">
@@ -23,8 +23,6 @@ fn stroke<C: KitContext>(row: &mut Flex<'_, C>, width: &mut f64) {
 }
 ```
 
-In each frame that the number changes, `build` returns `true`.
-
 ## Options
 
 | Option | Default | Effect |
@@ -36,17 +34,9 @@ In each frame that the number changes, `build` returns `true`.
 | `width` | `80.0` | Width of the field |
 | `enabled` | `true` | When `false`, the number is dim and cannot be dragged |
 
-## Going too far, and coming back
+## Notes
 
-The obvious way to program such a widget is to add each small movement of the
-pointer to the value, and to clamp as you go. The obvious way is slightly wrong.
-What `DragValue` does is to remember the value at which the drag began, and the
-total distance traveled since then. The new value is computed from those two
-numbers, and so a pointer that returns to its starting point always restores the
-starting value.
-
-<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> Only the display is rounded to the given number of `decimals`. A slow drag
-may leave 12.3 on the screen and 12.34 in memory. If your program needs whole
-numbers, it should do the rounding.
-
-One thing is missing: the number cannot be typed in.
+- The value depends on the distance from the start of the drag, so dragging past
+  a limit and back to the start restores the original value.
+- `decimals` only affects the displayed text.
+- Typing a number is not supported.

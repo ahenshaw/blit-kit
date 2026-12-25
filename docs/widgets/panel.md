@@ -1,7 +1,7 @@
-# Panels
+# `Panel`
 
-A `Panel` is a padded box with a column inside. It says to the eye that certain
-things belong together.
+`Panel` is a padded box with a column of widgets in it. Its `show` method takes a
+closure that adds the widgets, and returns the closure's result.
 
 <img alt="A panel with a heading, a checkbox and a slider, beside one with its own fill and no outline, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/panel-light.png" width="440">
 <img alt="A panel with a heading, a checkbox and a slider, beside one with its own fill and no outline, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/panel-dark.png" width="440">
@@ -18,9 +18,6 @@ fn canvas<C: KitContext>(row: &mut Flex<'_, C>, grid: &mut bool, opacity: &mut f
 }
 ```
 
-Since a panel has contents, it is given a closure that supplies them, by means
-of a method called `show`. Whatever the closure returns, `show` returns too.
-
 ## Options
 
 | Option | Default | Effect |
@@ -30,9 +27,7 @@ of a method called `show`. Whatever the closure returns, `show` returns too.
 | `padding` | `8.0` | Space between the edge and the content |
 | `gap` | the theme's `gap` | Space between the widgets in the column |
 
-Everything in the column is stretched to the width of the panel.
+Children are stretched to the width of the panel.
 
-<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> A panel with a `fill` of its own does not change the colors of the things in
-it. Pale text on a pale panel is elegant but illegible; when the `fill` is far
-from the theme's surface color, use `with_theme` to give the panel a theme that
-suits it.
+Text colors come from the theme and do not adapt to `fill`. Use
+`with_theme` to change them.

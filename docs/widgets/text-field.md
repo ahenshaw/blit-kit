@@ -1,7 +1,8 @@
-# Text fields
+# `TextField`
 
-Up to now the program has done the talking. A `TextField` lets the user reply, on
-one line or on several. It requires the `text-field` feature, which needs `std`.
+`TextField` is a single-line or multi-line text input. It requires the
+`text-field` feature, which needs `std`. Your app stores a `TextFieldState` with
+the text, cursor position and undo history.
 
 <img alt="A text field that is empty, focused, with text selected, and disabled, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-light.png" width="464">
 <img alt="A text field that is empty, focused, with text selected, and disabled, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-dark.png" width="464">
@@ -20,12 +21,8 @@ fn name<C: KitContext + Clipboard>(row: &mut Flex<'_, C>, name: &mut TextFieldSt
 }
 ```
 
-The text, the cursor and the history of changes are kept in a `TextFieldState`,
-which belongs to your program.
-
-<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> The context must implement `blit_widget::Clipboard`, so that text can be
-copied and pasted. If you use `Themed<DesktopContext<_>>`, this has been done for
-you.
+The context must implement `blit_widget::Clipboard` for copy and paste.
+`Themed<DesktopContext<_>>` already does.
 
 ## Options
 
@@ -36,10 +33,9 @@ you.
 | `multiline` | `false` | Wraps the text, and Enter inserts a new line |
 | `enabled` | `true` | When `false`, the text is dim and the field cannot be focused |
 
-## More than one line
+## Multi-line fields
 
-With `multiline(true)`, long lines are broken between words, and the field grows
-to fit whatever is typed into it.
+Multi-line fields grow to fit their text.
 
 <img alt="A field with two lines of text, the second one wrapped, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-multiline-light.png" width="292">
 <img alt="A field with two lines of text, the second one wrapped, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-multiline-dark.png" width="292">
@@ -59,7 +55,7 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 }
 ```
 
-## What `build` returns
+## Response
 
 | Field | True when |
 |---|---|
@@ -67,7 +63,7 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 | `submitted` | Enter was pressed in this frame. Multi-line fields use Ctrl+Enter, or Cmd+Enter on macOS |
 | `focused` | The field has the keyboard focus |
 
-## The state
+## State
 
 | Method | Does |
 |---|---|
@@ -76,7 +72,7 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 | `selected_text()` | Returns the selected part of the text |
 | `max_undos(n)` | Builder method that limits the undo history |
 
-## The keyboard
+## Keys
 
 | Keys | Action |
 |---|---|
@@ -89,5 +85,5 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 | Ctrl+Y, Ctrl+Shift+Z | Redo |
 | Escape | Leave the field |
 
-On a Macintosh, use Cmd for the shortcuts, and Option for moving or deleting by
-word. Redo is Cmd+Shift+Z. Home and End are not bound.
+On macOS, use Cmd for shortcuts and Option for moving or deleting by word. Redo
+is Cmd+Shift+Z. Home and End are not bound.

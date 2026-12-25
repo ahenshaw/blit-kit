@@ -1,8 +1,7 @@
-# Scrolling panels
+# `ScrollPanel`
 
-When there is more to show than there is room to show it, we look at the
-contents through a window. A `ScrollPanel` is such a window. It requires the
-`stateful` feature.
+`ScrollPanel` scrolls its content vertically. It requires the `stateful` feature.
+Your app stores a `ScrollState`, which records the scroll position.
 
 <img alt="A list of tracks scrolled part of the way down, with a thin scrollbar, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/scroll-panel-light.png" width="272">
 <img alt="A list of tracks scrolled part of the way down, with a thin scrollbar, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/scroll-panel-dark.png" width="272">
@@ -24,9 +23,6 @@ fn tracks<C: KitContext>(column: &mut Flex<'_, C>, scroll: &mut ScrollState, nam
 }
 ```
 
-The panel must remember how far it has been scrolled, and that memory is a
-`ScrollState`, which your program keeps from one frame to the next.
-
 ## Options
 
 | Option | Default | Effect |
@@ -34,18 +30,12 @@ The panel must remember how far it has been scrolled, and that memory is a
 | `speed` | `1.5` | Mouse wheel speed, as a multiple of blit's default |
 | `bar` | `8.0` | Width of the scrollbar |
 
-A few remarks may save you some puzzlement:
+## Notes
 
-- The panel must be told how tall it may be. One that is allowed to be as tall
-  as its contents will never have occasion to scroll. Give it a fixed size, as
-  above, or use `.item(flex::item().grow())` to let it fill the rest of a column.
-- The closure receives a plain `Ui`. Lay out a column in it before adding
-  widgets.
-- The scrollbar is drawn on top of the contents, and vanishes when everything
-  fits.
-- The panel has no background. Put it inside a `Panel` if you want one.
-
-<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> To scroll by program, call `scroll_to` on the state, or `jump_to` if you would
-rather arrive without the journey. A call to `jump_to` before the panel has first
-been shown has no effect, because the panel does not yet know how tall its
-contents are.
+- The panel only scrolls if its height is bounded. Give it a fixed size, as
+  above, or use `.item(flex::item().grow())` to fill the rest of a column.
+- The closure receives a plain `Ui`. Add a layout to it before adding widgets.
+- The scrollbar is drawn over the content and hidden when everything fits.
+- To scroll from code, call `scroll_to` on the state, or `jump_to` to skip the
+  animation. Calling `jump_to` before the panel is first shown has no effect.
+- The panel has no background.

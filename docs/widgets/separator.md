@@ -1,7 +1,6 @@
-# Separators
+# `Separator`
 
-A `Separator` is a line and nothing more. It is the simplest widget in this
-collection, and it does its work best when nobody notices it.
+`Separator` draws a thin horizontal or vertical line in the theme's border color.
 
 <img alt="A vertical separator between toolbar buttons, and a horizontal one under them, in the light theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/separator-light.png" width="300">
 <img alt="A vertical separator between toolbar buttons, and a horizontal one under them, in the dark theme" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/separator-dark.png" width="300">
@@ -30,9 +29,7 @@ fn editor<C: KitContext>(column: &mut Flex<'_, C>) {
 |---|---|---|
 | `vertical` | `false` | Draws a vertical line |
 
-A horizontal line is as wide as the space it is given, and a vertical one is as
-tall. The thickness is the theme's `border_width`, but never less than 1.
+Separators fill the space available along their length. Vertical ones are at
+least 1.3 times the theme's `text_size`.
 
-<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> In a row whose height is not yet known, a vertical line has nothing to
-stretch to. It then takes 1.3 times the theme's `text_size`, which looks right
-between the buttons of a toolbar.
+The thickness is the theme's `border_width`, with a minimum of 1.
