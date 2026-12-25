@@ -13,7 +13,7 @@ use crate::{KitContext, Theme, paint};
 blit::builder! {
     /// A knob on a track from `min` to `max`. Pressing the track moves the
     /// knob there, and dragging carries it along. Returns whether `value`
-    /// changed.
+    /// changed, which it never does if the range is infinite or NaN.
     pub struct Slider<'a> {
         new(theme: &'a Theme, value: &'a mut f32, min: f32, max: f32),
         /// Values snap to steps of this counted up from `min`; 0 for none.
@@ -51,7 +51,8 @@ impl<C: KitContext> Widget<C> for Slider<'_> {
             } else {
                 Default::default()
             };
-            if press.active || drag.active || drag.released {
+            let ranged = (max - min).is_finite();
+            if ranged && (press.active || drag.active || drag.released) {
                 let pointer = if drag.active || drag.released {
                     Some(drag.position)
                 } else {
@@ -118,7 +119,7 @@ impl<C: KitContext> Widget<C> for Slider<'_> {
 /// Where `value` sits between `min` and `max`, from 0 to 1.
 fn fraction_of(value: f32, min: f32, max: f32) -> f32 {
     let span = max - min;
-    if span == 0.0 || !span.is_finite() {
+    if span == 0.0 || !span.is_finite() || value.is_nan() {
         return 0.0;
     }
     ((value - min) / span).clamp(0.0, 1.0)
@@ -163,5 +164,7 @@ mod tests {
         assert_eq!(value_at(105.0, 10.0, 100.0, 10.0, 1.0, 0.0, 0.0), 0.0);
         assert_eq!(fraction_of(0.25, 1.0, 0.0), 0.75);
         assert_eq!(fraction_of(3.0, 2.0, 2.0), 0.0);
+        assert_eq!(fraction_of(0.5, 0.0, f32::NAN), 0.0);
+        assert_eq!(fraction_of(f32::NAN, 0.0, 1.0), 0.0);
     }
 }

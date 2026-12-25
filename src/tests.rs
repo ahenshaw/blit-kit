@@ -380,3 +380,24 @@ fn a_click_on_a_text_fields_edge_focuses_it() {
         assert_eq!(state.value(), "a", "clicked at {x}, {y}");
     }
 }
+
+#[test]
+fn a_slider_without_a_finite_range_leaves_its_value_alone() {
+    let theme = Theme::dark();
+    for (min, max) in [
+        (0.0, f32::NAN),
+        (f32::NAN, 1.0),
+        (0.0, f32::INFINITY),
+        (f32::NEG_INFINITY, 0.0),
+    ] {
+        let mut value = 0.5;
+        let mut h = Harness::new();
+        let changed = h.click(40.0, 10.0, |ui| {
+            column(ui, |c| {
+                c.child().build(Slider::new(&theme, &mut value, min, max))
+            })
+        });
+        assert_eq!(changed, [false; 3], "{min}..{max}");
+        assert_eq!(value, 0.5, "{min}..{max}");
+    }
+}

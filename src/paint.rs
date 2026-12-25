@@ -123,9 +123,10 @@ pub(crate) fn floor(x: f64) -> f64 {
     }
 }
 
-/// `x` to the nearest multiple of `step`, or `x` if `step` is not positive.
+/// `x` to the nearest multiple of `step`, or `x` if `step` is not positive
+/// and finite.
 pub(crate) fn snap(x: f64, step: f64) -> f64 {
-    if step > 0.0 {
+    if step > 0.0 && step.is_finite() {
         floor(x / step + 0.5) * step
     } else {
         x
@@ -145,5 +146,7 @@ mod tests {
         assert_eq!(snap(0.38, 0.25), 0.5);
         assert_eq!(snap(-0.38, 0.25), -0.5);
         assert_eq!(snap(1.234, 0.0), 1.234);
+        assert_eq!(snap(1.234, f64::NAN), 1.234);
+        assert_eq!(snap(1.234, f64::INFINITY), 1.234);
     }
 }
