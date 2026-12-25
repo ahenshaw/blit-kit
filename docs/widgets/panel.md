@@ -1,7 +1,7 @@
-# Using `Panel`
+# Panels
 
-`Panel` is a padded box with a column of widgets in it. Its `show` method takes a
-closure that adds the widgets, and returns the closure's result.
+A `Panel` is a padded box with a column inside. It says to the eye that certain
+things belong together.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/panel-dark.png">
@@ -20,6 +20,9 @@ fn canvas<C: KitContext>(row: &mut Flex<'_, C>, grid: &mut bool, opacity: &mut f
 }
 ```
 
+Since a panel has contents, it is given a closure that supplies them, by means
+of a method called `show`. Whatever the closure returns, `show` returns too.
+
 ## Options
 
 | Option | Default | Effect |
@@ -29,9 +32,20 @@ fn canvas<C: KitContext>(row: &mut Flex<'_, C>, grid: &mut bool, opacity: &mut f
 | `padding` | `8.0` | Space between the edge and the content |
 | `gap` | the theme's `gap` | Space between the widgets in the column |
 
-## Notes
+Everything in the column is stretched to the width of the panel.
 
-- Children are stretched to the width of the panel.
-- Text colors come from the theme and do not adapt to `fill`. If `fill` is very
-  different from the theme's surface color, use `with_theme` to set a matching
-  theme for the panel.
+<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> A panel with a `fill` of its own does not change the colors of the things in
+it. Pale text on a pale panel is elegant but illegible; when the `fill` is far
+from the theme's surface color, use `with_theme` to give the panel a theme that
+suits it.
+
+## Exercise
+
+**\[10\]** How would you put one panel inside another?
+
+<details>
+<summary>Answer</summary>
+
+Call `Panel::new().show(outer.child(), ...)` within the closure of the first, where `outer` is that closure's argument. A panel needs only a child to live in, and does not ask whose child it is. (Two levels are usually plenty.)
+
+</details>

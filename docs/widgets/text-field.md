@@ -1,8 +1,7 @@
-# Using `TextField`
+# Text fields
 
-`TextField` is a single-line or multi-line text input. It requires the
-`text-field` feature, which needs `std`. Your app stores a `TextFieldState` with
-the text, cursor position and undo history.
+Up to now the program has done the talking. A `TextField` lets the user reply, on
+one line or on several. It requires the `text-field` feature, which needs `std`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-dark.png">
@@ -23,8 +22,12 @@ fn name<C: KitContext + Clipboard>(row: &mut Flex<'_, C>, name: &mut TextFieldSt
 }
 ```
 
-The context must implement `blit_widget::Clipboard` for copy and paste.
-`Themed<DesktopContext<_>>` already does.
+The text, the cursor and the history of changes are kept in a `TextFieldState`,
+which belongs to your program.
+
+<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> The context must implement `blit_widget::Clipboard`, so that text can be
+copied and pasted. If you use `Themed<DesktopContext<_>>`, this has been done for
+you.
 
 ## Options
 
@@ -35,9 +38,10 @@ The context must implement `blit_widget::Clipboard` for copy and paste.
 | `multiline` | `false` | Wraps the text, and Enter inserts a new line |
 | `enabled` | `true` | When `false`, the text is dim and the field cannot be focused |
 
-## Multi-line fields
+## More than one line
 
-Multi-line fields grow to fit their text.
+With `multiline(true)`, long lines are broken between words, and the field grows
+to fit whatever is typed into it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/text-field-multiline-dark.png">
@@ -59,7 +63,7 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 }
 ```
 
-## Response
+## What `build` returns
 
 | Field | True when |
 |---|---|
@@ -67,7 +71,7 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 | `submitted` | Enter was pressed in this frame. Multi-line fields use Ctrl+Enter, or Cmd+Enter on macOS |
 | `focused` | The field has the keyboard focus |
 
-## State
+## The state
 
 | Method | Does |
 |---|---|
@@ -76,7 +80,7 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 | `selected_text()` | Returns the selected part of the text |
 | `max_undos(n)` | Builder method that limits the undo history |
 
-## Keys
+## The keyboard
 
 | Keys | Action |
 |---|---|
@@ -89,5 +93,25 @@ fn notes<C: KitContext + Clipboard>(column: &mut Flex<'_, C>, notes: &mut TextFi
 | Ctrl+Y, Ctrl+Shift+Z | Redo |
 | Escape | Leave the field |
 
-On macOS, use Cmd for shortcuts and Option for moving or deleting by word. Redo
-is Cmd+Shift+Z. Home and End are not bound.
+On a Macintosh, use Cmd for the shortcuts, and Option for moving or deleting by
+word. Redo is Cmd+Shift+Z. Home and End are not bound.
+
+## Exercises
+
+**1.** **\[05\]** Why does a multi-line field not submit its text when Enter is pressed?
+
+<details>
+<summary>Answer</summary>
+
+Because Enter is needed for starting a new line. A key can have only one meaning at a time, so submission is moved to Ctrl+Enter.
+
+</details>
+
+**2.** **\[15\]** A program calls `set_value` in every frame, to keep the field in agreement with a string stored elsewhere. The text looks fine. What has the user lost?
+
+<details>
+<summary>Answer</summary>
+
+The ability to undo. Every call to `set_value` clears the history, since the old changes no longer apply to the new text. Call it only when the string has changed for some reason other than typing.
+
+</details>

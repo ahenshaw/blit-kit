@@ -1,19 +1,41 @@
-# Widgets
+# The Widgets of blit-kit
 
-Each widget has a page with pictures, example code and a list of options. These
-pages are also included in the API documentation (`cargo doc --open`).
+These pages describe the widgets one at a time, with pictures. They may be read
+in any order, though a newcomer might begin with
+[buttons](button.md), since the ideas introduced there are used everywhere else.
+The same pages are part of the API documentation, which you can read by saying
+`cargo doc --open`.
 
-See [Themes](theme.md) for how to change colors and sizes.
+There is essentially one rule of grammar. You have a row or a column; you ask it
+for a child; you build a widget in the child:
 
-Add widgets to a row or column with `row.child().build(widget)`. Widgets that edit
-a value take a `&mut` reference to it. `Dropdown`, `ScrollPanel` and `TextField`
-also need a state object that your app stores between frames.
+```rust
+row.child().build(widget)
+```
+
+Widgets that edit a value borrow it for a moment, with `&mut`. Three of them,
+namely `Dropdown`, `ScrollPanel` and `TextField`, also need a state that your
+program keeps between frames. The colors and sizes come from a
+[theme](theme.md).
+
+## How to read these pages
+
+<img alt="Dangerous bend" src="../images/bend.png" width="22"> This sign warns of a dangerous bend in the reasoning. The paragraph beside
+it may be skipped on first reading, and perhaps on the second. Two signs mean
+that the road is steeper still.
+
+There are exercises too, because it is easy to nod at an explanation and hard to
+nod at a blank sheet of paper. Each has a rating in brackets: **\[00\]** can be
+answered at sight, **\[10\]** should take a minute, and **\[20\]** may take a quarter
+of an hour. An **M** marks an exercise that leans on mathematics. The answers are
+folded up beneath the questions. Please try the exercise before unfolding one,
+since an answer read too early is a pleasure lost.
 
 ## Display
 
 ### [`Label`](label.md)
 
-Body text, headings and captions.
+Words, in three sizes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/label-dark.png">
@@ -22,7 +44,7 @@ Body text, headings and captions.
 
 ### [`Separator`](separator.md)
 
-Horizontal or vertical line.
+A line, and nothing more.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/separator-dark.png">
@@ -31,7 +53,7 @@ Horizontal or vertical line.
 
 ### [`ProgressBar`](progress-bar.md)
 
-Progress as a horizontal bar.
+For those who wait.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/progress-bar-dark.png">
@@ -42,7 +64,7 @@ Progress as a horizontal bar.
 
 ### [`Button`](button.md)
 
-Push button with a text label.
+The place to begin.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/button-dark.png">
@@ -51,7 +73,7 @@ Push button with a text label.
 
 ### [`Link`](link.md)
 
-Clickable text.
+A button that has taken off its coat.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/link-dark.png">
@@ -60,7 +82,7 @@ Clickable text.
 
 ### [`Checkbox`](checkbox.md)
 
-Toggles a `bool`.
+Yes or no, with a small box.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/checkbox-dark.png">
@@ -69,7 +91,7 @@ Toggles a `bool`.
 
 ### [`Radio`](radio.md)
 
-Selects one of a group of choices.
+One of a few, like the stations on a car radio.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/radio-dark.png">
@@ -78,7 +100,7 @@ Selects one of a group of choices.
 
 ### [`Switch`](switch.md)
 
-Toggles a `bool`, drawn as an on/off switch.
+Yes or no, with a knob.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/switch-dark.png">
@@ -87,7 +109,7 @@ Toggles a `bool`, drawn as an on/off switch.
 
 ### [`Slider`](slider.md)
 
-Edits a number within a range.
+A number between two limits.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/slider-dark.png">
@@ -96,7 +118,7 @@ Edits a number within a range.
 
 ### [`DragValue`](drag-value.md)
 
-Edits a number by dragging.
+A number with no limits, or with some.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/drag-value-dark.png">
@@ -107,7 +129,7 @@ Edits a number by dragging.
 
 ### [`Panel`](panel.md)
 
-Padded box for grouping widgets.
+A box for things that belong together.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/panel-dark.png">
@@ -116,7 +138,7 @@ Padded box for grouping widgets.
 
 ### [`Collapsing`](collapsing.md)
 
-Section that can be shown or hidden.
+Things that need not be seen all the time.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/collapsing-dark.png">
@@ -125,7 +147,7 @@ Section that can be shown or hidden.
 
 ### [`ScrollPanel`](scroll-panel.md)
 
-Scrolling area.
+A small window on a tall list.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/scroll-panel-dark.png">
@@ -134,7 +156,7 @@ Scrolling area.
 
 ### [`space` and `spring`](space.md)
 
-Fixed and flexible gaps in a row or column.
+Two ways of drawing nothing.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/space-dark.png">
@@ -145,7 +167,7 @@ Fixed and flexible gaps in a row or column.
 
 ### [`Dropdown`](dropdown.md)
 
-Selects one option from a list.
+One of many, in the space of one.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/dropdown-dark.png">
@@ -154,7 +176,7 @@ Selects one option from a list.
 
 ### [`TextField`](text-field.md)
 
-Single-line or multi-line text input.
+Where the user replies.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/text-field-dark.png">
@@ -163,13 +185,18 @@ Single-line or multi-line text input.
 
 ## Updating the pictures
 
-Run the `screenshots` example after changing how a widget looks. It redraws all
-the pictures without opening a window.
+The pictures are drawn by a program, which does not even need to open a window.
+Run it again whenever you change the way a widget looks:
 
 ```sh
 cargo run --example screenshots
 ```
 
-The pictures use system fonts, so they may differ slightly between machines. If a
-picture's size changes, update its `width` attribute in the Markdown to half the
-width of the PNG.
+The program uses the fonts of your system, so its pictures may differ slightly
+from those shown here. If a picture changes size, set its `width` in the Markdown to half the
+width of the PNG file.
+
+---
+
+*The style of these pages is a tribute to the manuals of Donald E. Knuth, who had
+no part in writing them.*

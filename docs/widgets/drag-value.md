@@ -1,8 +1,8 @@
-# Using `DragValue`
+# Draggable numbers
 
-`DragValue` edits an `f64` by dragging left and right. Unlike `Slider`, it works
-without a minimum and maximum. `build` returns `true` in each frame the value
-changes.
+Some numbers have no natural limits, such as the position of an object on a very
+large drawing. A slider cannot help there. A `DragValue` shows the number itself,
+and lets you pull it to the left or right.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/drag-value-dark.png">
@@ -25,6 +25,8 @@ fn stroke<C: KitContext>(row: &mut Flex<'_, C>, width: &mut f64) {
 }
 ```
 
+In each frame that the number changes, `build` returns `true`.
+
 ## Options
 
 | Option | Default | Effect |
@@ -36,10 +38,28 @@ fn stroke<C: KitContext>(row: &mut Flex<'_, C>, width: &mut f64) {
 | `width` | `80.0` | Width of the field |
 | `enabled` | `true` | When `false`, the number is dim and cannot be dragged |
 
-## Notes
+## Going too far, and coming back
 
-- The value depends on the distance from the start of the drag, so dragging past
-  a limit and back to the start restores the original value.
-- `decimals` only affects the displayed text. Round the value in your app if you
-  need whole numbers.
-- Typing a number is not supported.
+The obvious way to program such a widget is to add each small movement of the
+pointer to the value, and to clamp as you go. The obvious way is slightly wrong.
+What `DragValue` does is to remember the value at which the drag began, and the
+total distance traveled since then. The new value is computed from those two
+numbers, and so a pointer that returns to its starting point always restores the
+starting value.
+
+<img alt="Dangerous bend" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/bend.png" width="22"> Only the display is rounded to the given number of `decimals`. A slow drag
+may leave 12.3 on the screen and 12.34 in memory. If your program needs whole
+numbers, it should do the rounding.
+
+One thing is missing: the number cannot be typed in.
+
+## Exercise
+
+**\[M15\]** A value stands at 90, with a maximum of 100 and a speed of 1. The user drags right by 30 units, and then left by 25. Compare the obvious way with the way described above.
+
+<details>
+<summary>Answer</summary>
+
+The obvious way climbs to 100, sticks there, and then comes down by 25 to reach 75. But the pointer is 5 units to the *right* of where it started, so the value should have gone up! The other way gives 90 + 30 − 25 = 95.
+
+</details>
