@@ -12,6 +12,8 @@ blit::builder! {
     /// a link. Returns whether it was clicked.
     pub struct Link<'a> {
         new(theme: &'a Theme, text: &'a str),
+        /// Drawn dim, and never clicked.
+        enabled: bool = true,
     }
 }
 
@@ -20,8 +22,14 @@ impl<C: KitContext> Widget<C> for Link<'_> {
 
     fn build(self, mut ui: Ui<'_, C>) -> bool {
         let theme = self.theme;
-        let press = ui.interact(interact::press());
-        let color = if press.hovered {
+        let press = if self.enabled {
+            ui.interact(interact::press())
+        } else {
+            interact::press::Response::default()
+        };
+        let color = if !self.enabled {
+            theme.text_weak
+        } else if press.hovered {
             theme.text
         } else {
             let tinted = mix(theme.text, theme.accent, 0.6);

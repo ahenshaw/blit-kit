@@ -401,3 +401,97 @@ fn a_slider_without_a_finite_range_leaves_its_value_alone() {
         assert_eq!(value, 0.5, "{min}..{max}");
     }
 }
+
+#[test]
+fn a_link_is_clicked_only_while_enabled() {
+    let theme = Theme::dark();
+    for enabled in [true, false] {
+        let mut h = Harness::new();
+        let [_, _, clicked] = h.click(5.0, 8.0, |ui| {
+            column(ui, |c| {
+                c.child().build(Link::new(&theme, "reset").enabled(enabled))
+            })
+        });
+        assert_eq!(clicked, enabled);
+    }
+}
+
+#[cfg(feature = "stateful")]
+#[test]
+fn a_disabled_dropdown_stays_shut() {
+    let theme = Theme::dark();
+    let options = ["Auto", "Always"];
+    let mut state = DropdownState::default();
+    let mut selected = 0;
+    let mut h = Harness::new();
+    let build = |ui: Ui<'_, Context>, state: &mut DropdownState, selected: &mut usize, on| {
+        column(ui, |c| {
+            c.child()
+                .build(Dropdown::new(&theme, state, &options, selected).enabled(on))
+        })
+    };
+    h.click(10.0, 10.0, |ui| build(ui, &mut state, &mut selected, false));
+    assert!(!state.is_open());
+
+    // Disabling it closes a list that is open, and it can be used again after.
+    h.click(10.0, 10.0, |ui| build(ui, &mut state, &mut selected, true));
+    assert!(state.is_open());
+    h.frame(Input::None, |ui| {
+        build(ui, &mut state, &mut selected, false)
+    });
+    assert!(!state.is_open());
+    h.click(10.0, 10.0, |ui| build(ui, &mut state, &mut selected, true));
+    assert!(state.is_open());
+    assert_eq!(selected, 0);
+}
+
+#[cfg(feature = "text-field")]
+#[test]
+fn a_disabled_text_field_takes_no_typing_and_keeps_its_size() {
+    let theme = Theme::dark();
+    // The second height is too short for the wrapped text, so it has to shrink.
+    for (multiline, height) in [(false, 300.0), (true, 300.0), (true, 60.0)] {
+        let mut state = TextFieldState::default();
+        let mut h = Harness::new();
+        // Whether it has focus, and where the thing below it starts.
+        let build = |ui: Ui<'_, Context>, state: &mut TextFieldState, on| {
+            let ui = ui.constrain(paint::exactly(300.0, height));
+            column(ui, |c| {
+                let field = TextField::new(&theme, state)
+                    .multiline(multiline)
+                    .enabled(on);
+                let focused = c.child().build(field).focused;
+                let mut below = c.child().constrain(paint::exactly(10.0, 20.0));
+                let below = {
+                    below.insert(());
+                    below.area().map(|area| area.y)
+                };
+                (focused, below)
+            })
+        };
+        let text = "several words, enough of them to wrap onto more lines";
+        h.click(20.0, 10.0, |ui| build(ui, &mut state, true));
+        h.frame(Input::Text(text.into()), |ui| build(ui, &mut state, true));
+        h.frame(Input::None, |ui| build(ui, &mut state, true));
+        let (focused, enabled_below) = h.frame(Input::None, |ui| build(ui, &mut state, true));
+        assert!(focused);
+
+        // Disabled while it has focus, it loses it.
+        h.frame(Input::None, |ui| build(ui, &mut state, false));
+        h.click(20.0, 10.0, |ui| build(ui, &mut state, false));
+        let (focused, below) = h.frame(Input::Text("more".into()), |ui| {
+            build(ui, &mut state, false)
+        });
+        assert!(!focused);
+        assert_eq!(state.value(), text);
+        assert!(below.is_some());
+        assert_eq!(
+            below, enabled_below,
+            "multiline: {multiline}, {height} tall"
+        );
+
+        h.frame(Input::None, |ui| build(ui, &mut state, true));
+        h.frame(Input::Text("more".into()), |ui| build(ui, &mut state, true));
+        assert_eq!(state.value(), text, "focus does not come back by itself");
+    }
+}
