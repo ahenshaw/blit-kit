@@ -8,14 +8,14 @@ use blit_gui::style::BorderRadius;
 use blit_widget::interact;
 use blit_widget::layout::{Align, flex};
 
-use crate::{KitContext, Theme, paint};
+use crate::{KitContext, paint, theme};
 
 blit::builder! {
     /// A knob on a track from `min` to `max`. Pressing the track moves the
     /// knob there, and dragging carries it along. Returns whether `value`
     /// changed, which it never does if the range is infinite or NaN.
     pub struct Slider<'a> {
-        new(theme: &'a Theme, value: &'a mut f32, min: f32, max: f32),
+        new(value: &'a mut f32, min: f32, max: f32),
         /// Values snap to steps of this counted up from `min`; 0 for none.
         step: f32 = 0.0,
         /// The track's length.
@@ -32,7 +32,7 @@ impl<C: KitContext> Widget<C> for Slider<'_> {
     type Response = bool;
 
     fn build(self, ui: Ui<'_, C>) -> bool {
-        let theme = self.theme;
+        let theme = &theme::of(&ui);
         let (min, max) = (self.min, self.max);
         let mut row = ui.layout(flex::row().gap(theme.gap).align(Align::Center));
         let knob = theme.text_size;

@@ -17,26 +17,46 @@ Each widget implements blit's `Widget`. Create it with its builder and pass
 it to `Ui::build`, which returns its response:
 
 ```rust
-use blit_kit::{Button, ButtonVariant, Checkbox, Flex, KitContext, Slider, Theme};
+use blit_kit::{Button, ButtonVariant, Checkbox, Flex, KitContext, Slider};
 
 /// A save button, a checkbox and a slider, in a row.
-fn toolbar<C: KitContext>(row: &mut Flex<'_, C>, theme: &Theme, grid: &mut bool, zoom: &mut f32) {
-    let save = Button::new(theme, "Save").variant(ButtonVariant::Primary);
+fn toolbar<C: KitContext>(row: &mut Flex<'_, C>, grid: &mut bool, zoom: &mut f32) {
+    let save = Button::new("Save").variant(ButtonVariant::Primary);
     if row.child().build(save).clicked {
         // save
     }
-    row.child().build(Checkbox::new(theme, grid, "Grid"));
-    row.child().build(Slider::new(theme, zoom, 0.5, 4.0).step(0.25));
+    row.child().build(Checkbox::new(grid, "Grid"));
+    row.child().build(Slider::new(zoom, 0.5, 4.0).step(0.25));
 }
 ```
 
-`Theme` is a plain struct passed by reference. Start from `Theme::dark()`,
-`Theme::light()` or `Theme::from_background(color)`, which derives the other
-colors from the background, then change any fields you like.
+Widgets read their colors and sizes from a `Theme` held by the blit context.
+Wrap your context in `Themed` to give it one. With `blit-desktop`:
 
-`KitContext` lists what a blit context must support for blit-kit to draw:
-rectangles, paths, text and `blit-widget`'s settings. All `blit-desktop`
-contexts implement it.
+```rust
+use blit_desktop::{DesktopContext, cpu};
+use blit_kit::{Theme, Themed};
+
+/// The `Context` type for your `blit_desktop::Application`.
+type Context = Themed<DesktopContext<cpu::Backend>>;
+
+fn context(graphics: cpu::Backend) -> Context {
+    Themed::new(DesktopContext::new(graphics), Theme::dark())
+}
+```
+
+The wrapped context is in the `context` field: `ui.context_mut().context.quit`,
+for example.
+
+`Theme` is a plain struct. Start from `Theme::dark()`, `Theme::light()` or
+`Theme::from_background(color)`, which derives the other colors from the
+background, then change any fields you like. To switch themes, set the
+context's `theme` before building the widgets. To use another theme for part
+of a window, build that part inside `with_theme`.
+
+`Themed` works around any context that can draw rectangles, paths and text and
+has `blit-widget`'s settings. You can also implement `KitContext` for a context
+of your own instead.
 
 To see every widget in both themes:
 
@@ -84,7 +104,7 @@ Widgets are grouped into modules, and all are re-exported at the crate root:
 | `containers` | `Panel`, `Collapsing`, `space`, `spring`, and `ScrollPanel` (`stateful`) |
 | `selection` | `Dropdown` (`stateful`) |
 | `input` | `TextField`, single- or multi-line (`text-field`) |
-| `theme` | `Theme`, `State`, and the color helpers `mix`, `shift` and `luminance` |
+| `theme` | `Theme`, `Themed`, `with_theme`, `State`, and the color helpers `mix`, `shift` and `luminance` |
 
 ## Status
 

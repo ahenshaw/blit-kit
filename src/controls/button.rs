@@ -6,7 +6,7 @@ use blit_widget::interact::{self, press};
 use blit_widget::layout::{Align, Justify, flex};
 
 use crate::theme::{State, mix};
-use crate::{Flex, KitContext, Theme, paint};
+use crate::{Flex, KitContext, Theme, paint, theme};
 
 /// How much a button stands out.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -25,7 +25,7 @@ blit::builder! {
     /// theme's control height. Returns blit's press response; `clicked` is
     /// the one to act on.
     pub struct Button<'a> {
-        new(theme: &'a Theme, text: &'a str),
+        new(text: &'a str),
         variant: ButtonVariant = ButtonVariant::Default,
         /// Drawn dim, and never clicked.
         enabled: bool = true,
@@ -41,7 +41,7 @@ impl<C: KitContext> Widget<C> for Button<'_> {
     type Response = press::Response;
 
     fn build(self, ui: Ui<'_, C>) -> press::Response {
-        let (text, size) = (self.text, self.theme.text_size);
+        let (text, size) = (self.text, theme::of(&ui).text_size);
         if self.left_aligned {
             self.face(ui, |body, color| paint::line(body, text, size, color))
         } else {
@@ -57,7 +57,7 @@ impl Button<'_> {
         mut ui: Ui<'_, C>,
         label: impl FnOnce(&mut Flex<'_, C>, Color),
     ) -> press::Response {
-        let theme = self.theme;
+        let theme = &theme::of(&ui);
         let press = if self.enabled {
             ui.interact(interact::press())
         } else {
@@ -138,7 +138,7 @@ mod tests {
                     .constrain(paint::exactly(200.0, theme.control_height))
                     .layout(flex::column().align(Align::Stretch));
                 wide.child().build(|ui: Ui<'_, Context>| {
-                    Button::new(theme, "")
+                    Button::new("")
                         .left_aligned(left_aligned)
                         .face(ui, |body, _| {
                             let label = body.child().constrain(paint::exactly(20.0, 10.0));

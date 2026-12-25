@@ -5,7 +5,7 @@ use blit_gui::color::Color;
 use blit_gui::text::{Text, TextOptions, TextOverflow, TextWrap, VerticalAlign};
 
 use crate::paint::style;
-use crate::{KitContext, Theme};
+use crate::{KitContext, Theme, theme};
 
 /// Which of the theme's text sizes a label uses.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -30,7 +30,7 @@ blit::builder! {
     /// Text in the theme's colors. One line, cut short with an ellipsis,
     /// unless it [wraps](Self::wrap).
     pub struct Label<'a> {
-        new(theme: &'a Theme, text: &'a str),
+        new(text: &'a str),
         size: TextSize = TextSize::Body,
         /// In the theme's weak color, for hints and captions.
         weak: bool = false,
@@ -44,13 +44,13 @@ blit::builder! {
 
 impl<'a> Label<'a> {
     /// A label in the heading size.
-    pub fn heading(theme: &'a Theme, text: &'a str) -> Self {
-        Self::new(theme, text).size(TextSize::Heading)
+    pub fn heading(text: &'a str) -> Self {
+        Self::new(text).size(TextSize::Heading)
     }
 
     /// A label in the small size and the weak color.
-    pub fn caption(theme: &'a Theme, text: &'a str) -> Self {
-        Self::new(theme, text).size(TextSize::Small).weak(true)
+    pub fn caption(text: &'a str) -> Self {
+        Self::new(text).size(TextSize::Small).weak(true)
     }
 }
 
@@ -58,7 +58,7 @@ impl<C: KitContext> Widget<C> for Label<'_> {
     type Response = ();
 
     fn build(self, mut ui: Ui<'_, C>) {
-        let theme = self.theme;
+        let theme = &theme::of(&ui);
         let color = self.color.unwrap_or(if self.weak {
             theme.text_weak
         } else {

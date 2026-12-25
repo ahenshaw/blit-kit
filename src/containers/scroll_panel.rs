@@ -4,7 +4,7 @@ use blit::state::NoLayout;
 use blit::{LogicalRect, Sides, Ui};
 use blit_widget::scroll::Scroll;
 
-use crate::{KitContext, Theme, paint};
+use crate::{KitContext, paint, theme};
 
 /// How far a [`ScrollPanel`] is scrolled, kept by the caller between frames.
 pub type ScrollState = blit_widget::scroll::ScrollState<f32>;
@@ -13,7 +13,7 @@ blit::builder! {
     /// `blit-widget`'s scroll area, with a thin thumb in the theme's colors
     /// that floats over the content and darkens while held.
     pub struct ScrollPanel<'a> {
-        new(theme: &'a Theme, state: &'a mut ScrollState),
+        new(state: &'a mut ScrollState),
         /// How far one notch of the wheel goes, against blit's default.
         speed: f32 = 1.5,
         /// The scrollbar's width.
@@ -27,7 +27,7 @@ impl ScrollPanel<'_> {
         C: KitContext,
         S: NoLayout,
     {
-        let theme = self.theme;
+        let theme = &theme::of(&ui);
         let (thumb, held, radius, bar) = (theme.border, theme.text_weak, theme.radius, self.bar);
         Scroll::new(self.state)
             .scroll_speed(self.speed)

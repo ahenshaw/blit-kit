@@ -6,13 +6,13 @@ use blit_widget::interact;
 use blit_widget::layout::{Align, flex};
 
 use crate::paint::Arrow;
-use crate::{Flex, KitContext, Theme, paint};
+use crate::{Flex, KitContext, paint, theme};
 
 blit::builder! {
     /// A header with an arrow that opens and closes what is below it.
     /// Whether it is open is `open`, which the caller keeps.
     pub struct Collapsing<'a> {
-        new(theme: &'a Theme, title: &'a str, open: &'a mut bool),
+        new(title: &'a str, open: &'a mut bool),
         /// How far the body is set in from the header.
         indent: f32 = 12.0,
     }
@@ -30,7 +30,7 @@ impl Collapsing<'_> {
         C: KitContext,
         S: NoLayout,
     {
-        let theme = self.theme;
+        let theme = &theme::of(&ui);
         let mut column = ui.layout(flex::column().align(Align::Stretch));
         {
             let mut header = column.child();

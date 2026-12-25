@@ -5,13 +5,13 @@ use blit::state::NoLayout;
 use blit_gui::color::Color;
 use blit_widget::layout::{Align, flex};
 
-use crate::{Flex, KitContext, Theme, paint};
+use crate::{Flex, KitContext, paint, theme};
 
 blit::builder! {
     /// A column on the theme's surface color, outlined and padded, holding
     /// whatever [`show`](Self::show) puts in it.
-    pub struct Panel<'a> {
-        new(theme: &'a Theme),
+    pub struct Panel {
+        new(),
         /// A color of its own, in place of the theme's surface.
         #[into]
         fill: Option<Color> = None,
@@ -23,13 +23,13 @@ blit::builder! {
     }
 }
 
-impl Panel<'_> {
+impl Panel {
     pub fn show<C, S, R>(self, ui: Ui<'_, C, S>, content: impl FnOnce(&mut Flex<'_, C>) -> R) -> R
     where
         C: KitContext,
         S: NoLayout,
     {
-        let theme = self.theme;
+        let theme = &theme::of(&ui);
         let mut column = ui
             .layout(
                 flex::column()

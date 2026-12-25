@@ -1,10 +1,18 @@
 //! The colors and sizes every widget draws with.
 //!
-//! A [`Theme`] is plain data, passed to each widget by reference, as blit
-//! asks of anything that lasts beyond a frame. Start from [`Theme::dark`],
-//! [`Theme::light`] or [`Theme::from_background`], then change any field.
+//! A [`Theme`] is plain data. Start from [`Theme::dark`], [`Theme::light`]
+//! or [`Theme::from_background`], then change any field. Widgets read it from
+//! the blit context, through [`KitContext::theme`]; [`Themed`] adds one to
+//! any context, and [`with_theme`] swaps it for part of a window.
 
+use core::mem;
+use core::panic::Location;
+
+use blit::{FrameStore, FrameStoreMut, HasFrameStore, Paint, Rect, Scope, Ui};
 use blit_gui::color::Color;
+use blit_gui::text::TextSystem;
+
+use crate::KitContext;
 
 /// Colors and sizes for every widget in the kit.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -211,6 +219,110 @@ impl Theme {
         } else {
             self.text_weak
         }
+    }
+}
+
+/// The theme `ui`'s context holds now.
+pub(crate) fn of<C: KitContext, S>(ui: &Ui<'_, C, S>) -> Theme {
+    *ui.context().theme()
+}
+
+/// Build `content` in `ui` with `theme` in place of the context's own, which
+/// is put back after.
+pub fn with_theme<C: KitContext, S, R>(
+    ui: &mut Ui<'_, C, S>,
+    theme: Theme,
+    content: impl FnOnce(&mut Ui<'_, C, S>) -> R,
+) -> R {
+    let outer = mem::replace(ui.context_mut().theme_mut(), theme);
+    let result = content(ui);
+    *ui.context_mut().theme_mut() = outer;
+    result
+}
+
+/// A blit context with a theme beside it, which makes it a [`KitContext`].
+/// Everything else goes to `context`.
+///
+/// With `blit-desktop`, use `Themed<DesktopContext<G>>` as the application's
+/// context.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Themed<C> {
+    pub context: C,
+    pub theme: Theme,
+}
+
+impl<C> Themed<C> {
+    pub fn new(context: C, theme: Theme) -> Self {
+        Self { context, theme }
+    }
+}
+
+impl<C> KitContext for Themed<C>
+where
+    Self: crate::Draw,
+{
+    fn theme(&self) -> &Theme {
+        &self.theme
+    }
+
+    fn theme_mut(&mut self) -> &mut Theme {
+        &mut self.theme
+    }
+}
+
+impl<C: blit::Context> blit::Context for Themed<C> {
+    type Scalar = C::Scalar;
+
+    fn duplicate_key(&mut self, scope: Scope, key: u64, location: &'static Location<'static>) {
+        self.context.duplicate_key(scope, key, location);
+    }
+}
+
+impl<C: HasFrameStore> HasFrameStore for Themed<C> {
+    fn store(&self) -> &FrameStore {
+        self.context.store()
+    }
+
+    fn store_mut(&mut self) -> FrameStoreMut<'_> {
+        self.context.store_mut()
+    }
+}
+
+impl<C: blit_gui::Context> blit_gui::Context for Themed<C> {
+    fn text(&mut self) -> &mut dyn TextSystem {
+        self.context.text()
+    }
+}
+
+impl<C: blit_widget::Context> blit_widget::Context for Themed<C> {
+    const SLOP: Self::Scalar = C::SLOP;
+    const MOUSE_SLOP: Self::Scalar = C::MOUSE_SLOP;
+}
+
+impl<C: blit_widget::Clipboard> blit_widget::Clipboard for Themed<C> {
+    fn copy(&mut self, text: &str) {
+        self.context.copy(text);
+    }
+
+    fn request_paste(&mut self) {
+        self.context.request_paste();
+    }
+
+    fn paste(&self) -> Option<&str> {
+        self.context.paste()
+    }
+}
+
+impl<C: Paint<T>, T> Paint<T> for Themed<C> {
+    fn paint(&mut self, area: Rect<C::Scalar>, command: &T) {
+        self.context.paint(area, command);
+    }
+}
+
+/// `blit-desktop` reaches its own context this way.
+impl<C: AsMut<T>, T> AsMut<T> for Themed<C> {
+    fn as_mut(&mut self) -> &mut T {
+        self.context.as_mut()
     }
 }
 

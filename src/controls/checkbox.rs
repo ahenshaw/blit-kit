@@ -4,7 +4,7 @@ use blit::{Sides, Ui, Widget};
 use blit_widget::interact;
 use blit_widget::layout::{Align, Justify, flex};
 
-use crate::{KitContext, Theme, paint};
+use crate::{KitContext, paint, theme};
 
 /// How big the box is, against the text size.
 const BOX: f32 = 1.0;
@@ -13,7 +13,7 @@ blit::builder! {
     /// A box that shows `value` and flips it when clicked, with a label
     /// beside it that can be clicked too. Returns whether it flipped.
     pub struct Checkbox<'a> {
-        new(theme: &'a Theme, value: &'a mut bool, text: &'a str),
+        new(value: &'a mut bool, text: &'a str),
         enabled: bool = true,
     }
 }
@@ -22,7 +22,7 @@ impl<C: KitContext> Widget<C> for Checkbox<'_> {
     type Response = bool;
 
     fn build(self, mut ui: Ui<'_, C>) -> bool {
-        let theme = self.theme;
+        let theme = &theme::of(&ui);
         let press = if self.enabled {
             ui.interact(interact::press())
         } else {

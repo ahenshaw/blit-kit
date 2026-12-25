@@ -9,7 +9,9 @@ use blit::input::{Input, Modifiers, MouseButton, TouchPhase};
 use blit::{FrameInfo, Point, Size, Tree, Ui};
 use blit_desktop::{DesktopContext, GraphicsBackend, cpu};
 
-pub(crate) type Context = DesktopContext<cpu::Backend>;
+use crate::{Theme, Themed};
+
+pub(crate) type Context = Themed<DesktopContext<cpu::Backend>>;
 
 /// A tree, its context and a clock.
 pub(crate) struct Harness {
@@ -24,7 +26,7 @@ impl Harness {
         let graphics = cpu::Backend::new(text, cpu::Config::default());
         Self {
             tree: Tree::default(),
-            context: DesktopContext::new(graphics),
+            context: Themed::new(DesktopContext::new(graphics), Theme::dark()),
             now: Duration::from_secs(1),
         }
     }
@@ -39,10 +41,16 @@ impl Harness {
         self.tree.layout(&mut self.context);
         self.tree.paint(
             &mut self.context,
-            |cx, area, radius| cx.graphics.push_clip(area, radius),
-            |cx| cx.graphics.pop_clip(),
+            |cx, area, radius| cx.context.graphics.push_clip(area, radius),
+            |cx| cx.context.graphics.pop_clip(),
         );
         out
+    }
+
+    /// This harness with another theme.
+    pub fn with_theme(mut self, theme: Theme) -> Self {
+        self.context.theme = theme;
+        self
     }
 
     /// Frames of `build` that press the primary button at `(x, y)` and let

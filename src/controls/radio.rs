@@ -4,13 +4,12 @@ use blit::{Sides, Ui, Widget};
 use blit_widget::interact;
 use blit_widget::layout::{Align, Justify, flex};
 
-use crate::{KitContext, Theme, paint};
+use crate::{KitContext, paint, theme};
 
 /// A round button that shows whether `current` is `value`, and makes it so
 /// when clicked. Give each choice its own `Radio` over the same `current`.
 /// Returns whether it changed `current`.
 pub struct Radio<'a, T> {
-    pub theme: &'a Theme,
     pub current: &'a mut T,
     pub value: T,
     pub text: &'a str,
@@ -18,9 +17,8 @@ pub struct Radio<'a, T> {
 }
 
 impl<'a, T> Radio<'a, T> {
-    pub fn new(theme: &'a Theme, current: &'a mut T, value: T, text: &'a str) -> Self {
+    pub fn new(current: &'a mut T, value: T, text: &'a str) -> Self {
         Self {
-            theme,
             current,
             value,
             text,
@@ -38,7 +36,7 @@ impl<C: KitContext, T: PartialEq> Widget<C> for Radio<'_, T> {
     type Response = bool;
 
     fn build(self, mut ui: Ui<'_, C>) -> bool {
-        let theme = self.theme;
+        let theme = &theme::of(&ui);
         let press = if self.enabled {
             ui.interact(interact::press())
         } else {

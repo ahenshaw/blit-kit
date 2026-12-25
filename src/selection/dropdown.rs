@@ -7,7 +7,7 @@ use blit_widget::popover::{Popover, PopoverState};
 
 use crate::paint::Arrow;
 use crate::theme::{State, mix};
-use crate::{KitContext, ScrollPanel, ScrollState, Theme, paint};
+use crate::{KitContext, ScrollPanel, ScrollState, Theme, paint, theme};
 
 /// Space between the list's edge and its options.
 const INSET: f32 = 3.0;
@@ -31,7 +31,7 @@ blit::builder! {
     /// click anywhere else. Uses `blit-widget`'s popover. Returns whether
     /// `selected` changed.
     pub struct Dropdown<'a> {
-        new(theme: &'a Theme, state: &'a mut DropdownState, options: &'a [&'a str], selected: &'a mut usize),
+        new(state: &'a mut DropdownState, options: &'a [&'a str], selected: &'a mut usize),
         width: f32 = 160.0,
         /// The tallest the list gets before it scrolls. It is never taller
         /// than the window.
@@ -45,8 +45,8 @@ impl<C: KitContext> Widget<C> for Dropdown<'_> {
     type Response = bool;
 
     fn build(self, ui: Ui<'_, C>) -> bool {
+        let theme = &theme::of(&ui);
         let Self {
-            theme,
             state,
             options,
             selected,
@@ -96,7 +96,7 @@ impl<C: KitContext> Widget<C> for Dropdown<'_> {
                     theme.radius,
                 ));
                 let view = list.child().item(flex::item().grow());
-                ScrollPanel::new(theme, scroll).show(view, |ui| {
+                ScrollPanel::new(scroll).show(view, |ui| {
                     let mut list = ui.layout(flex::column().align(Align::Stretch));
                     for (index, option) in options.iter().enumerate() {
                         let mut item = list.child();

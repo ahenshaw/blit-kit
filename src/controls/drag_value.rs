@@ -6,7 +6,7 @@ use blit::{Axis, ContactId, InteractCx, Sides, Ui, Widget};
 use blit_widget::interact::{self, drag};
 use blit_widget::layout::{Align, Justify, flex};
 
-use crate::{KitContext, Theme, paint};
+use crate::{KitContext, paint, theme};
 
 blit::builder! {
     /// A number in a field that changes as it is dragged sideways, by
@@ -14,7 +14,7 @@ blit::builder! {
     /// going past a limit and back returns to the same number. The value
     /// keeps the fractions a slow drag adds; only what is shown is rounded. Returns whether it changed.
     pub struct DragValue<'a> {
-        new(theme: &'a Theme, value: &'a mut f64),
+        new(value: &'a mut f64),
         speed: f64 = 1.0,
         min: f64 = f64::NEG_INFINITY,
         max: f64 = f64::INFINITY,
@@ -31,7 +31,7 @@ impl<C: KitContext> Widget<C> for DragValue<'_> {
     type Response = bool;
 
     fn build(self, mut ui: Ui<'_, C>) -> bool {
-        let theme = self.theme;
+        let theme = &theme::of(&ui);
         let (press, drag) = if self.enabled {
             (
                 ui.interact(interact::press()),

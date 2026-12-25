@@ -22,10 +22,9 @@ fn column<R>(ui: Ui<'_, Context>, build: impl FnOnce(&mut Flex<'_, Context>) -> 
 
 #[test]
 fn a_button_is_clicked_by_a_press_and_release_on_it() {
-    let theme = Theme::dark();
     let mut h = Harness::new();
     let [_, pressed, released] = h.click(10.0, 10.0, |ui| {
-        column(ui, |c| c.child().build(Button::new(&theme, "Save")))
+        column(ui, |c| c.child().build(Button::new("Save")))
     });
     assert!(pressed.active && !pressed.clicked);
     assert!(released.clicked);
@@ -33,37 +32,31 @@ fn a_button_is_clicked_by_a_press_and_release_on_it() {
 
 #[test]
 fn a_click_elsewhere_or_on_a_disabled_button_does_nothing() {
-    let theme = Theme::dark();
     let mut h = Harness::new();
     let [_, _, missed] = h.click(300.0, 250.0, |ui| {
-        column(ui, |c| c.child().build(Button::new(&theme, "Save")))
+        column(ui, |c| c.child().build(Button::new("Save")))
     });
     assert!(!missed.clicked);
     let mut h = Harness::new();
     let [_, _, disabled] = h.click(10.0, 10.0, |ui| {
-        column(ui, |c| {
-            c.child().build(Button::new(&theme, "Save").enabled(false))
-        })
+        column(ui, |c| c.child().build(Button::new("Save").enabled(false)))
     });
     assert!(!disabled.clicked && !disabled.hovered);
 }
 
 #[test]
 fn a_checkbox_and_a_switch_flip_their_value() {
-    let theme = Theme::dark();
     let mut on = false;
     let mut h = Harness::new();
     let [_, _, flipped] = h.click(5.0, 10.0, |ui| {
-        column(ui, |c| {
-            c.child().build(Checkbox::new(&theme, &mut on, "Grid"))
-        })
+        column(ui, |c| c.child().build(Checkbox::new(&mut on, "Grid")))
     });
     assert!(flipped);
     assert!(on);
 
     let mut h = Harness::new();
     h.click(5.0, 10.0, |ui| {
-        column(ui, |c| c.child().build(Switch::new(&theme, &mut on)))
+        column(ui, |c| c.child().build(Switch::new(&mut on)))
     });
     assert!(!on);
 }
@@ -85,10 +78,10 @@ fn radios_over_one_value_choose_between_them() {
         column(ui, |c| {
             let a = c
                 .child()
-                .build(Radio::new(&theme, &mut shape, Shape::Circle, "Circle"));
+                .build(Radio::new(&mut shape, Shape::Circle, "Circle"));
             let b = c
                 .child()
-                .build(Radio::new(&theme, &mut shape, Shape::Square, "Square"));
+                .build(Radio::new(&mut shape, Shape::Square, "Square"));
             (a, b)
         })
     });
@@ -99,9 +92,9 @@ fn radios_over_one_value_choose_between_them() {
     let [_, _, again] = h.click(5.0, y, |ui| {
         column(ui, |c| {
             c.child()
-                .build(Radio::new(&theme, &mut shape, Shape::Circle, "Circle"));
+                .build(Radio::new(&mut shape, Shape::Circle, "Circle"));
             c.child()
-                .build(Radio::new(&theme, &mut shape, Shape::Square, "Square"))
+                .build(Radio::new(&mut shape, Shape::Square, "Square"))
         })
     });
     assert!(!again);
@@ -115,8 +108,7 @@ fn a_slider_jumps_to_a_press_and_follows_a_drag_past_its_ends() {
     let width = 110.0;
     let build = |ui: Ui<'_, Context>, value: &mut f32| {
         column(ui, |c| {
-            c.child()
-                .build(Slider::new(&theme, value, 0.0, 1.0).width(width))
+            c.child().build(Slider::new(value, 0.0, 1.0).width(width))
         })
     };
     h.frame(Input::None, |ui| build(ui, &mut value));
@@ -135,13 +127,10 @@ fn a_slider_jumps_to_a_press_and_follows_a_drag_past_its_ends() {
 
 #[test]
 fn a_drag_value_changes_by_speed_a_pixel() {
-    let theme = Theme::dark();
     let mut value = 10.0;
     let mut h = Harness::new();
     let build = |ui: Ui<'_, Context>, value: &mut f64| {
-        column(ui, |c| {
-            c.child().build(DragValue::new(&theme, value).speed(0.5))
-        })
+        column(ui, |c| c.child().build(DragValue::new(value).speed(0.5)))
     };
     h.frame(Input::None, |ui| build(ui, &mut value));
     h.frame(down(20.0, 10.0), |ui| build(ui, &mut value));
@@ -153,12 +142,11 @@ fn a_drag_value_changes_by_speed_a_pixel() {
 
 #[test]
 fn a_collapsing_section_shows_its_body_only_while_open() {
-    let theme = Theme::dark();
     let mut open = false;
     let mut h = Harness::new();
     let [shut, _, opened] = h.click(5.0, 8.0, |ui| {
-        Collapsing::new(&theme, "More", &mut open).show(ui, |body| {
-            body.child().build(Label::new(&theme, "inside"));
+        Collapsing::new("More", &mut open).show(ui, |body| {
+            body.child().build(Label::new("inside"));
         })
     });
     assert!(shut.is_none());
@@ -176,8 +164,7 @@ fn a_dropdown_opens_on_a_click_and_a_pick_closes_it() {
     let mut h = Harness::new();
     let build = |ui: Ui<'_, Context>, state: &mut DropdownState, selected: &mut usize| {
         column(ui, |c| {
-            c.child()
-                .build(Dropdown::new(&theme, state, &options, selected))
+            c.child().build(Dropdown::new(state, &options, selected))
         })
     };
     h.click(10.0, 10.0, |ui| build(ui, &mut state, &mut selected));
@@ -195,15 +182,13 @@ fn a_dropdown_opens_on_a_click_and_a_pick_closes_it() {
 #[cfg(feature = "stateful")]
 #[test]
 fn a_click_outside_an_open_dropdown_closes_it_without_a_pick() {
-    let theme = Theme::dark();
     let options = ["Auto", "Always"];
     let mut state = DropdownState::default();
     let mut selected = 1;
     let mut h = Harness::new();
     let build = |ui: Ui<'_, Context>, state: &mut DropdownState, selected: &mut usize| {
         column(ui, |c| {
-            c.child()
-                .build(Dropdown::new(&theme, state, &options, selected))
+            c.child().build(Dropdown::new(state, &options, selected))
         })
     };
     h.click(10.0, 10.0, |ui| build(ui, &mut state, &mut selected));
@@ -216,13 +201,11 @@ fn a_click_outside_an_open_dropdown_closes_it_without_a_pick() {
 #[cfg(feature = "text-field")]
 #[test]
 fn a_text_field_takes_typing_once_clicked() {
-    let theme = Theme::dark();
     let mut state = TextFieldState::default();
     let mut h = Harness::new();
     let build = |ui: Ui<'_, Context>, state: &mut TextFieldState| {
         column(ui, |c| {
-            c.child()
-                .build(TextField::new(&theme, state).placeholder("name"))
+            c.child().build(TextField::new(state).placeholder("name"))
         })
     };
     h.click(20.0, 10.0, |ui| build(ui, &mut state));
@@ -236,37 +219,37 @@ fn every_widget_builds_lays_out_and_paints_in_one_frame() {
     let theme = Theme::light();
     let (mut a, mut b, mut c, mut d) = (true, false, 0.3_f32, 2.0_f64);
     let mut open = true;
-    let mut h = Harness::new();
+    let mut h = Harness::new().with_theme(theme);
     for _ in 0..3 {
         h.frame(Input::None, |ui| {
-            Panel::new(&theme).show(ui, |p| {
-                p.child().build(Label::heading(&theme, "Heading"));
+            Panel::new().show(ui, |p| {
+                p.child().build(Label::heading("Heading"));
                 p.child()
-                    .build(Label::new(&theme, "A long paragraph that wraps.").wrap(true));
-                p.child().build(Label::caption(&theme, "caption"));
-                p.child().build(Separator::new(&theme));
+                    .build(Label::new("A long paragraph that wraps.").wrap(true));
+                p.child().build(Label::caption("caption"));
+                p.child().build(Separator::new());
                 {
                     let mut row = p
                         .child()
                         .layout(flex::row().gap(theme.gap).align(Align::Center));
-                    row.child().build(Button::new(&theme, "Default"));
+                    row.child().build(Button::new("Default"));
                     row.child()
-                        .build(Button::new(&theme, "Primary").variant(ButtonVariant::Primary));
+                        .build(Button::new("Primary").variant(ButtonVariant::Primary));
                     row.child()
-                        .build(Button::new(&theme, "Subtle").variant(ButtonVariant::Subtle));
-                    row.child().build(Separator::new(&theme).vertical(true));
+                        .build(Button::new("Subtle").variant(ButtonVariant::Subtle));
+                    row.child().build(Separator::new().vertical(true));
                     space(&mut row, 4.0);
                     spring(&mut row);
-                    row.child().build(Link::new(&theme, "link"));
+                    row.child().build(Link::new("link"));
                 }
-                p.child().build(Checkbox::new(&theme, &mut a, "check"));
-                p.child().build(Switch::new(&theme, &mut b).text("switch"));
-                p.child().build(Slider::new(&theme, &mut c, 0.0, 1.0));
+                p.child().build(Checkbox::new(&mut a, "check"));
+                p.child().build(Switch::new(&mut b).text("switch"));
+                p.child().build(Slider::new(&mut c, 0.0, 1.0));
                 p.child()
-                    .build(DragValue::new(&theme, &mut d).decimals(1).suffix(" px"));
-                p.child().build(ProgressBar::new(&theme, 0.4));
-                Collapsing::new(&theme, "Section", &mut open).show(p.child(), |body| {
-                    body.child().build(Label::new(&theme, "inside"));
+                    .build(DragValue::new(&mut d).decimals(1).suffix(" px"));
+                p.child().build(ProgressBar::new(0.4));
+                Collapsing::new("Section", &mut open).show(p.child(), |body| {
+                    body.child().build(Label::new("inside"));
                 });
             });
         });
@@ -281,8 +264,7 @@ fn a_slider_follows_a_finger() {
     let width = 110.0;
     let build = |ui: Ui<'_, Context>, value: &mut f32| {
         column(ui, |c| {
-            c.child()
-                .build(Slider::new(&theme, value, 0.0, 1.0).width(width))
+            c.child().build(Slider::new(value, 0.0, 1.0).width(width))
         })
     };
     h.frame(Input::None, |ui| build(ui, &mut value));
@@ -307,13 +289,11 @@ fn a_slider_follows_a_finger() {
 
 #[test]
 fn a_drag_value_past_its_limit_and_back_returns_to_where_it_was() {
-    let theme = Theme::dark();
     let mut value = 90.0;
     let mut h = Harness::new();
     let build = |ui: Ui<'_, Context>, value: &mut f64| {
         column(ui, |c| {
-            c.child()
-                .build(DragValue::new(&theme, value).min(0.0).max(100.0))
+            c.child().build(DragValue::new(value).min(0.0).max(100.0))
         })
     };
     h.frame(Input::None, |ui| build(ui, &mut value));
@@ -341,8 +321,7 @@ fn a_long_dropdown_scrolls_to_its_last_option() {
     let mut h = Harness::new();
     let build = |ui: Ui<'_, Context>, state: &mut DropdownState, selected: &mut usize| {
         column(ui, |c| {
-            c.child()
-                .build(Dropdown::new(&theme, state, &options, selected))
+            c.child().build(Dropdown::new(state, &options, selected))
         })
     };
     // The list is 240 tall, under a button of the control height.
@@ -373,7 +352,7 @@ fn a_click_on_a_text_fields_edge_focuses_it() {
         let mut state = TextFieldState::default();
         let mut h = Harness::new();
         let build = |ui: Ui<'_, Context>, state: &mut TextFieldState| {
-            column(ui, |c| c.child().build(TextField::new(&theme, state)))
+            column(ui, |c| c.child().build(TextField::new(state)))
         };
         h.click(x, y, |ui| build(ui, &mut state));
         h.frame(Input::Text("a".into()), |ui| build(ui, &mut state));
@@ -383,7 +362,6 @@ fn a_click_on_a_text_fields_edge_focuses_it() {
 
 #[test]
 fn a_slider_without_a_finite_range_leaves_its_value_alone() {
-    let theme = Theme::dark();
     for (min, max) in [
         (0.0, f32::NAN),
         (f32::NAN, 1.0),
@@ -393,9 +371,7 @@ fn a_slider_without_a_finite_range_leaves_its_value_alone() {
         let mut value = 0.5;
         let mut h = Harness::new();
         let changed = h.click(40.0, 10.0, |ui| {
-            column(ui, |c| {
-                c.child().build(Slider::new(&theme, &mut value, min, max))
-            })
+            column(ui, |c| c.child().build(Slider::new(&mut value, min, max)))
         });
         assert_eq!(changed, [false; 3], "{min}..{max}");
         assert_eq!(value, 0.5, "{min}..{max}");
@@ -404,13 +380,10 @@ fn a_slider_without_a_finite_range_leaves_its_value_alone() {
 
 #[test]
 fn a_link_is_clicked_only_while_enabled() {
-    let theme = Theme::dark();
     for enabled in [true, false] {
         let mut h = Harness::new();
         let [_, _, clicked] = h.click(5.0, 8.0, |ui| {
-            column(ui, |c| {
-                c.child().build(Link::new(&theme, "reset").enabled(enabled))
-            })
+            column(ui, |c| c.child().build(Link::new("reset").enabled(enabled)))
         });
         assert_eq!(clicked, enabled);
     }
@@ -419,7 +392,6 @@ fn a_link_is_clicked_only_while_enabled() {
 #[cfg(feature = "stateful")]
 #[test]
 fn a_disabled_dropdown_stays_shut() {
-    let theme = Theme::dark();
     let options = ["Auto", "Always"];
     let mut state = DropdownState::default();
     let mut selected = 0;
@@ -427,7 +399,7 @@ fn a_disabled_dropdown_stays_shut() {
     let build = |ui: Ui<'_, Context>, state: &mut DropdownState, selected: &mut usize, on| {
         column(ui, |c| {
             c.child()
-                .build(Dropdown::new(&theme, state, &options, selected).enabled(on))
+                .build(Dropdown::new(state, &options, selected).enabled(on))
         })
     };
     h.click(10.0, 10.0, |ui| build(ui, &mut state, &mut selected, false));
@@ -448,7 +420,6 @@ fn a_disabled_dropdown_stays_shut() {
 #[cfg(feature = "text-field")]
 #[test]
 fn a_disabled_text_field_takes_no_typing_and_keeps_its_size() {
-    let theme = Theme::dark();
     // The second height is too short for the wrapped text, so it has to shrink.
     for (multiline, height) in [(false, 300.0), (true, 300.0), (true, 60.0)] {
         let mut state = TextFieldState::default();
@@ -457,9 +428,7 @@ fn a_disabled_text_field_takes_no_typing_and_keeps_its_size() {
         let build = |ui: Ui<'_, Context>, state: &mut TextFieldState, on| {
             let ui = ui.constrain(paint::exactly(300.0, height));
             column(ui, |c| {
-                let field = TextField::new(&theme, state)
-                    .multiline(multiline)
-                    .enabled(on);
+                let field = TextField::new(state).multiline(multiline).enabled(on);
                 let focused = c.child().build(field).focused;
                 let mut below = c.child().constrain(paint::exactly(10.0, 20.0));
                 let below = {
@@ -494,4 +463,36 @@ fn a_disabled_text_field_takes_no_typing_and_keeps_its_size() {
         h.frame(Input::Text("more".into()), |ui| build(ui, &mut state, true));
         assert_eq!(state.value(), text, "focus does not come back by itself");
     }
+}
+
+#[test]
+fn widgets_take_the_contexts_theme_and_with_theme_swaps_it_for_a_while() {
+    let tall = Theme {
+        control_height: 60.0,
+        ..Theme::dark()
+    };
+    let short = Theme {
+        control_height: 40.0,
+        ..Theme::light()
+    };
+    let mut h = Harness::new().with_theme(tall);
+    let build = |ui: Ui<'_, Context>| {
+        column(ui, |c| {
+            let height = |c: &mut Flex<'_, Context>| {
+                let child = c.child();
+                let height = child.area().map(|area| area.height);
+                child.build(Button::new("Save"));
+                height
+            };
+            // A button in the context's theme, one in another, and one after.
+            let before = height(c);
+            let (during, inner) = with_theme(c, short, |c| (height(c), *c.context().theme()));
+            assert_eq!(inner, short);
+            assert_eq!(*c.context().theme(), tall);
+            [before, during, height(c)]
+        })
+    };
+    h.frame(Input::None, build);
+    let heights = h.frame(Input::None, build);
+    assert_eq!(heights, [Some(60.0), Some(40.0), Some(60.0)]);
 }

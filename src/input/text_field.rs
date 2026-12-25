@@ -7,7 +7,7 @@ use blit_gui_widget::text_input::{TextInput, TextInputResponse};
 use blit_widget::layout::{Align, flex};
 
 use crate::paint::style;
-use crate::{KitContext, Theme, paint};
+use crate::{KitContext, paint, theme};
 
 /// The text being edited, its cursor and its undo history: `blit-gui-widget`'s
 /// text input state, kept by the caller between frames. Read it with
@@ -19,7 +19,7 @@ blit::builder! {
     /// it has focus. Returns the text input's response; `changed` is set on
     /// the frame the text changes.
     pub struct TextField<'a> {
-        new(theme: &'a Theme, state: &'a mut TextFieldState),
+        new(state: &'a mut TextFieldState),
         /// Shown, weak, while the field is empty.
         placeholder: &'a str = "",
         width: f32 = 200.0,
@@ -37,7 +37,7 @@ where
     type Response = TextInputResponse;
 
     fn build(self, ui: Ui<'_, C>) -> TextInputResponse {
-        let theme = self.theme;
+        let theme = &theme::of(&ui);
         let focused = self.enabled && ui.focus_within().is_some();
         let limits = Constraints {
             min: Size::new(self.width, theme.control_height),

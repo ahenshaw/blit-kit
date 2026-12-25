@@ -13,7 +13,7 @@ pub use blit_gui;
 pub use blit_widget;
 
 pub mod theme;
-pub use theme::{State, Theme};
+pub use theme::{State, Theme, Themed, with_theme};
 
 /// Text: labels, headings, separators, progress.
 pub mod display {
@@ -75,11 +75,10 @@ pub mod input {
 #[cfg(feature = "text-field")]
 pub use input::text_field::{TextField, TextFieldState};
 
-/// What a blit context needs for the kit to draw in it: rectangles, paths
-/// and text, and the tuning `blit-widget`'s interactions read.
-///
-/// Every context from `blit-desktop` qualifies, with either renderer.
-pub trait KitContext:
+/// What the kit draws with: rectangles, paths and text, and the tuning
+/// `blit-widget`'s interactions read. Every context from `blit-desktop`
+/// qualifies, with either renderer.
+pub trait Draw:
     blit_gui::Context
     + blit_widget::Context
     + Paint<FrameRectangle>
@@ -88,13 +87,24 @@ pub trait KitContext:
 {
 }
 
-impl<C> KitContext for C where
+impl<C> Draw for C where
     C: blit_gui::Context
         + blit_widget::Context
         + Paint<FrameRectangle>
         + Paint<FramePath>
         + Paint<FrameText>
 {
+}
+
+/// A blit context the kit's widgets can be built in: one that can [`Draw`],
+/// and holds the [`Theme`] to draw with. Wrap a context in [`Themed`] to make
+/// it one, or implement this for a context of your own.
+pub trait KitContext: Draw {
+    /// The theme widgets draw with, read as each is built.
+    fn theme(&self) -> &Theme;
+
+    /// The theme, to change it for whatever is built next.
+    fn theme_mut(&mut self) -> &mut Theme;
 }
 
 /// A row or column being filled, as `blit-widget`'s flex layout gives it.
