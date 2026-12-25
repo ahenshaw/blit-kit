@@ -80,7 +80,7 @@ Widgets are grouped into modules, and all are re-exported at the crate root:
 | Module | Widgets |
 |---|---|
 | `display` | `Label` (with `heading` and `caption`), `Separator`, `ProgressBar` |
-| `controls` | `Button` (default, primary, subtle; selected; disabled), `Link`, `Checkbox`, `Radio`, `Switch`, `Slider`, `DragValue` |
+| `controls` | `Button` (default, primary, subtle; selected; disabled; left-aligned), `Link`, `Checkbox`, `Radio`, `Switch`, `Slider`, `DragValue` |
 | `containers` | `Panel`, `Collapsing`, `space`, `spring`, and `ScrollPanel` (`stateful`) |
 | `selection` | `Dropdown` (`stateful`) |
 | `input` | `TextField`, single- or multi-line (`text-field`) |
