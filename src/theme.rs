@@ -56,6 +56,16 @@ impl Default for Theme {
 
 const ACCENT: Color = Color::rgb(0x47, 0x72, 0xB3);
 
+/// How far surfaces are from the background, and a pressed control from its
+/// surface, on each channel.
+const SURFACE: i32 = 0x0E;
+const ACTIVE: i32 = 0x32;
+
+/// The least contrast for text, and for hints and anything else that may be
+/// fainter: WCAG's 4.5 and 3.
+pub(crate) const READABLE: f32 = 4.5;
+const VISIBLE: f32 = 3.0;
+
 impl Theme {
     /// Light text on dark gray.
     pub fn dark() -> Self {
@@ -67,17 +77,50 @@ impl Theme {
         Self::from_background(Color::rgb(0xF0, 0xF0, 0xF0))
     }
 
-    /// A theme worked out from the window's color: surfaces step away from
-    /// it, lighter on a dark background and darker on a light one, and text
-    /// takes whichever of near-white and near-black reads on it.
+    /// A theme worked out from the window's color. Text takes whichever of
+    /// near-white and near-black reads better on it, or pure white or black
+    /// if neither reads well. Surfaces step from the background towards the
+    /// text, lighter on a dark background and darker on a light one, unless
+    /// it is so close to mid-gray that they have to step away to stay
+    /// readable.
     pub fn from_background(background: Color) -> Self {
-        let dark = luminance(background) < 0.5;
-        let step = if dark { 1 } else { -1 };
-        let surface = shift(background, 0x0E * step);
-        let text = if dark {
-            Color::rgb(0xE6, 0xE6, 0xE6)
+        let near_white = Color::rgb(0xE6, 0xE6, 0xE6);
+        let near_black = Color::rgb(0x1E, 0x1E, 0x1E);
+        let dark = contrast(near_white, background) >= contrast(near_black, background);
+        let (near, pure) = if dark {
+            (near_white, Color::WHITE)
         } else {
-            Color::rgb(0x1E, 0x1E, 0x1E)
+            (near_black, Color::BLACK)
+        };
+        let text = if contrast(near, background) >= READABLE {
+            near
+        } else {
+            pure
+        };
+        let towards = if dark { 1 } else { -1 };
+        // A pressed control is the farthest from the background.
+        let farthest = shift(background, (SURFACE + ACTIVE) * towards);
+        let step = if contrast(text, farthest) >= READABLE {
+            towards
+        } else {
+            -towards
+        };
+        let surface = shift(background, SURFACE * step);
+        let field = shift(surface, -0x08 * step);
+        let field = if contrast(text, field) >= READABLE {
+            field
+        } else {
+            background
+        };
+        let warning = if dark {
+            Color::rgb(0xE0, 0xA0, 0x40)
+        } else {
+            Color::rgb(0x9A, 0x60, 0x00)
+        };
+        let error = if dark {
+            Color::rgb(0xE8, 0x7C, 0x6A)
+        } else {
+            Color::rgb(0xB0, 0x30, 0x20)
         };
         Self {
             background,
@@ -85,22 +128,14 @@ impl Theme {
             border: shift(surface, 0x18 * step),
             control: shift(surface, 0x14 * step),
             control_hover: shift(surface, 0x24 * step),
-            control_active: shift(surface, 0x32 * step),
-            field: shift(surface, -0x08 * step),
+            control_active: shift(surface, ACTIVE * step),
+            field,
             text,
-            text_weak: mix(text, surface, 0.45),
+            text_weak: legible(mix(text, surface, 0.45), text, surface, VISIBLE),
             accent: ACCENT,
             on_accent: Color::WHITE,
-            warning: if dark {
-                Color::rgb(0xE0, 0xA0, 0x40)
-            } else {
-                Color::rgb(0x9A, 0x60, 0x00)
-            },
-            error: if dark {
-                Color::rgb(0xE8, 0x7C, 0x6A)
-            } else {
-                Color::rgb(0xB0, 0x30, 0x20)
-            },
+            warning: legible(warning, text, surface, VISIBLE),
+            error: legible(error, text, surface, VISIBLE),
             text_size: 14.0,
             small_size: 12.0,
             heading_size: 18.0,
@@ -126,7 +161,7 @@ impl Theme {
 
     /// Whether text is light on a dark background.
     pub fn is_dark(&self) -> bool {
-        luminance(self.background) < 0.5
+        luminance(self.text) > luminance(self.background)
     }
 
     /// The fill of a control in the state it is in.
@@ -146,8 +181,33 @@ impl Theme {
 
     /// The color of a control's label in the state it is in.
     pub fn control_text(&self, state: State) -> Color {
-        if state.enabled {
+        if !state.enabled {
+            return self.text_weak;
+        }
+        // The accent tints a selected control, and may be any color.
+        let fill = self.control_fill(state);
+        if !state.selected || contrast(self.text, fill) >= READABLE {
             self.text
+        } else if contrast(Color::WHITE, fill) >= contrast(Color::BLACK, fill) {
+            Color::WHITE
+        } else {
+            Color::BLACK
+        }
+    }
+
+    /// The accent, dimmed for a control that is on but disabled.
+    pub(crate) fn accent_fill(&self, enabled: bool) -> Color {
+        if enabled {
+            self.accent
+        } else {
+            mix(self.accent, self.surface, 0.6)
+        }
+    }
+
+    /// A mark on [`accent_fill`](Self::accent_fill).
+    pub(crate) fn accent_mark(&self, enabled: bool) -> Color {
+        if enabled {
+            self.on_accent
         } else {
             self.text_weak
         }
@@ -223,6 +283,32 @@ pub fn luminance(color: Color) -> f32 {
         / 255.0
 }
 
+/// The WCAG contrast ratio of two opaque colors, from 1 to 21.
+pub(crate) fn contrast(a: Color, b: Color) -> f32 {
+    let (a, b) = (relative_luminance(a), relative_luminance(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+/// The light `color` gives off, from 0 to 1.
+fn relative_luminance(color: Color) -> f32 {
+    // sRGB to linear, by a cubic that stays close to the real curve: `core`
+    // has no `powf`.
+    let linear = |channel: u8| {
+        let c = f32::from(channel) / 255.0;
+        c * (c * (c * 0.305_306 + 0.682_171_1) + 0.012_522_9)
+    };
+    0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
+}
+
+/// `color`, moved towards `text` only as far as it takes to reach a contrast
+/// of `least` on `fill`.
+pub(crate) fn legible(color: Color, text: Color, fill: Color, least: f32) -> Color {
+    (0..10)
+        .map(|tenths| mix(color, text, tenths as f32 / 10.0))
+        .find(|&mixed| contrast(mixed, fill) >= least)
+        .unwrap_or(text)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -280,5 +366,75 @@ mod tests {
         assert_eq!(Theme::dark().on_accent, Color::WHITE);
         let yellow = Theme::dark().with_accent(Color::rgb(0xF5, 0xD0, 0x40));
         assert_eq!(yellow.on_accent, Color::BLACK);
+    }
+
+    #[test]
+    fn contrast_matches_known_ratios() {
+        assert!((contrast(Color::WHITE, Color::BLACK) - 21.0).abs() < 0.1);
+        // The gray WCAG checkers give as 4.54 on white.
+        let gray = contrast(Color::rgb(0x76, 0x76, 0x76), Color::WHITE);
+        assert!((gray - 4.54).abs() < 0.1, "{gray}");
+    }
+
+    #[test]
+    fn the_stock_themes_keep_their_colors() {
+        let dark = Theme::dark();
+        assert_eq!(dark.text, Color::rgb(0xE6, 0xE6, 0xE6));
+        assert_eq!(dark.surface, Color::rgb(0x2B, 0x2B, 0x2B));
+        assert_eq!(dark.text_weak, mix(dark.text, dark.surface, 0.45));
+        assert_eq!(dark.warning, Color::rgb(0xE0, 0xA0, 0x40));
+        let light = Theme::light();
+        assert_eq!(light.text, Color::rgb(0x1E, 0x1E, 0x1E));
+        assert_eq!(light.surface, Color::rgb(0xE2, 0xE2, 0xE2));
+        assert_eq!(light.text_weak, mix(light.text, light.surface, 0.45));
+        assert_eq!(light.error, Color::rgb(0xB0, 0x30, 0x20));
+    }
+
+    /// Every sixteenth level of each channel, and the last.
+    fn colors() -> impl Iterator<Item = Color> {
+        let levels = || (0..=16).map(|i| (i * 16).min(255) as u8);
+        levels().flat_map(move |r| {
+            levels().flat_map(move |g| levels().map(move |b| Color::rgb(r, g, b)))
+        })
+    }
+
+    #[test]
+    fn text_reads_on_any_background() {
+        for background in colors() {
+            let theme = Theme::from_background(background);
+            for fill in [
+                theme.background,
+                theme.surface,
+                theme.field,
+                theme.control,
+                theme.control_hover,
+                theme.control_active,
+            ] {
+                let ratio = contrast(theme.text, fill);
+                assert!(ratio >= READABLE, "{background:?} {fill:?}: {ratio}");
+            }
+            assert!(contrast(theme.text_weak, theme.surface) >= VISIBLE);
+        }
+    }
+
+    #[test]
+    fn a_selected_label_reads_on_any_accent() {
+        let selected = State::default().selected(true);
+        for base in [Theme::dark(), Theme::light()] {
+            for accent in colors() {
+                let theme = base.with_accent(accent);
+                let ratio = contrast(theme.control_text(selected), theme.control_fill(selected));
+                assert!(ratio >= READABLE, "{accent:?}: {ratio}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_disabled_control_that_is_on_is_dimmed() {
+        for theme in [Theme::dark(), Theme::light()] {
+            assert_eq!(theme.accent_fill(true), theme.accent);
+            assert_ne!(theme.accent_fill(false), theme.accent);
+            assert_eq!(theme.accent_mark(false), theme.text_weak);
+        }
     }
 }

@@ -2,7 +2,7 @@
 
 use alloc::format;
 
-use blit::{LogicalRect, Ui, Widget};
+use blit::{Axis, LogicalRect, Ui, Widget};
 use blit_gui::rectangle::Rectangle;
 use blit_gui::style::BorderRadius;
 use blit_widget::interact;
@@ -16,7 +16,7 @@ blit::builder! {
     /// changed.
     pub struct Slider<'a> {
         new(theme: &'a Theme, value: &'a mut f32, min: f32, max: f32),
-        /// Values snap to multiples of this; 0 for none.
+        /// Values snap to steps of this counted up from `min`; 0 for none.
         step: f32 = 0.0,
         /// The track's length.
         width: f32 = 160.0,
@@ -41,16 +41,25 @@ impl<C: KitContext> Widget<C> for Slider<'_> {
             let mut track = row
                 .child()
                 .constrain(paint::exactly(self.width, theme.control_height));
-            let press = if self.enabled {
-                track.interact(interact::press())
+            // The press sets the value at once. The drag carries it on, as a
+            // press by touch ends when the finger moves.
+            let (press, drag) = if self.enabled {
+                (
+                    track.interact(interact::press()),
+                    track.interact(interact::drag().axis(Axis::Horizontal)),
+                )
             } else {
-                interact::press::Response::default()
+                Default::default()
             };
-            if press.active {
-                let pointer = press
-                    .contact
-                    .and_then(|contact| track.contact_position(contact))
-                    .or_else(|| track.mouse_position());
+            if press.active || drag.active || drag.released {
+                let pointer = if drag.active || drag.released {
+                    Some(drag.position)
+                } else {
+                    press
+                        .contact
+                        .and_then(|contact| track.contact_position(contact))
+                        .or_else(|| track.mouse_position())
+                };
                 if let (Some(pointer), Some(area)) = (pointer, track.area()) {
                     let next = value_at(pointer.x, area.x, area.width, knob, min, max, self.step);
                     if next != *self.value {
@@ -68,7 +77,7 @@ impl<C: KitContext> Widget<C> for Slider<'_> {
             };
             // Light on either theme, so it stands off the track: near-white
             // on dark, white and outlined on light.
-            let lit = press.active || press.hovered;
+            let lit = press.active || drag.active || press.hovered;
             let face = match (theme.is_dark(), lit) {
                 (true, true) => theme.text,
                 (true, false) => crate::theme::mix(theme.text, theme.surface, 0.15),

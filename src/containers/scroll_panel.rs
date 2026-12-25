@@ -1,7 +1,7 @@
 //! A column that scrolls.
 
-use blit::Ui;
 use blit::state::NoLayout;
+use blit::{LogicalRect, Sides, Ui};
 use blit_widget::scroll::Scroll;
 
 use crate::{KitContext, Theme, paint};
@@ -42,13 +42,36 @@ impl ScrollPanel<'_> {
                         max: blit::Size::uniform(f32::INFINITY),
                     });
                 },
-                move |ui, active| {
+                move |mut ui, active| {
                     let fill = if active { held } else { thumb };
-                    ui.layout(())
-                        .pad(2.0)
-                        .child()
-                        .insert(paint::frame(fill, fill, 0.0, radius));
+                    ui.paint(move |cx, area| {
+                        if let Some(area) = thumb_area(area) {
+                            paint::frame(fill, fill, 0.0, radius).paint(area, cx.context_mut());
+                        }
+                    });
                 },
             );
+    }
+}
+
+/// Where to draw the thumb in the `area` blit gives it, or `None` when the
+/// content fits and blit has shrunk the thumb to nothing.
+fn thumb_area(area: LogicalRect) -> Option<LogicalRect> {
+    const MARGIN: f32 = 2.0;
+    (area.width > MARGIN * 2.0 && area.height > MARGIN * 2.0)
+        .then(|| area.inset(Sides::all(MARGIN)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_thumb_shrunk_to_nothing_is_not_drawn() {
+        assert_eq!(thumb_area(LogicalRect::new(10.0, 96.0, 8.0, 0.0)), None);
+        assert_eq!(
+            thumb_area(LogicalRect::new(10.0, 0.0, 8.0, 24.0)),
+            Some(LogicalRect::new(12.0, 2.0, 4.0, 20.0))
+        );
     }
 }

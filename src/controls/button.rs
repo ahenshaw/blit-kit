@@ -76,7 +76,7 @@ pub(crate) fn colors(
         ButtonVariant::Default => (theme.control_fill(state), theme.border, label),
         ButtonVariant::Primary => {
             let fill = if !state.enabled {
-                mix(theme.accent, theme.surface, 0.6)
+                theme.accent_fill(false)
             } else if state.pressed {
                 mix(theme.accent, Color::BLACK, 0.2)
             } else if state.hovered {

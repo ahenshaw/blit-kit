@@ -5,7 +5,7 @@ extern crate std;
 
 use std::time::Duration;
 
-use blit::input::{Input, Modifiers, MouseButton};
+use blit::input::{Input, Modifiers, MouseButton, TouchPhase};
 use blit::{FrameInfo, Point, Size, Tree, Ui};
 use blit_desktop::{DesktopContext, GraphicsBackend, cpu};
 
@@ -81,6 +81,25 @@ pub(crate) fn up(x: f32, y: f32) -> Input<f32> {
 pub(crate) fn moved(x: f32, y: f32) -> Input<f32> {
     Input::MouseMove {
         position: Point::new(x, y),
+        modifiers: Modifiers::NONE,
+    }
+}
+
+pub(crate) fn touch(phase: TouchPhase, x: f32, y: f32) -> Input<f32> {
+    Input::Touch {
+        id: 1,
+        position: Point::new(x, y),
+        phase,
+    }
+}
+
+#[cfg(feature = "stateful")]
+pub(crate) fn wheel(x: f32, y: f32, delta: f32) -> Input<f32> {
+    Input::Scroll {
+        position: Point::new(x, y),
+        delta: Point::new(0.0, delta),
+        continuous: false,
+        phase: blit::input::ScrollPhase::Moved,
         modifiers: Modifiers::NONE,
     }
 }

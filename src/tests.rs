@@ -6,10 +6,12 @@
 extern crate std;
 
 use blit::Ui;
-use blit::input::Input;
+use blit::input::{Input, TouchPhase};
 use blit_widget::layout::{Align, flex};
 
-use crate::testing::{Context, Harness, down, moved, up};
+#[cfg(feature = "stateful")]
+use crate::testing::wheel;
+use crate::testing::{Context, Harness, down, moved, touch, up};
 use crate::*;
 
 /// `build` in a column at the top-left, as a window would hold it.
@@ -268,5 +270,113 @@ fn every_widget_builds_lays_out_and_paints_in_one_frame() {
                 });
             });
         });
+    }
+}
+
+#[test]
+fn a_slider_follows_a_finger() {
+    let theme = Theme::dark();
+    let mut value = 0.0;
+    let mut h = Harness::new();
+    let width = 110.0;
+    let build = |ui: Ui<'_, Context>, value: &mut f32| {
+        column(ui, |c| {
+            c.child()
+                .build(Slider::new(&theme, value, 0.0, 1.0).width(width))
+        })
+    };
+    h.frame(Input::None, |ui| build(ui, &mut value));
+    let knob = theme.text_size;
+    let left = knob / 2.0;
+    let travel = width - knob;
+    h.frame(touch(TouchPhase::Down, left, 10.0), |ui| {
+        build(ui, &mut value)
+    });
+    assert_eq!(value, 0.0);
+    for t in [0.25_f32, 0.5, 0.75] {
+        let x = left + travel * t;
+        h.frame(touch(TouchPhase::Move, x, 10.0), |ui| build(ui, &mut value));
+        assert!((value - t).abs() < 0.01, "at {t}: {value}");
+    }
+    // Lifting the finger farther along counts too.
+    h.frame(touch(TouchPhase::Up, width, 10.0), |ui| {
+        build(ui, &mut value)
+    });
+    assert_eq!(value, 1.0);
+}
+
+#[test]
+fn a_drag_value_past_its_limit_and_back_returns_to_where_it_was() {
+    let theme = Theme::dark();
+    let mut value = 90.0;
+    let mut h = Harness::new();
+    let build = |ui: Ui<'_, Context>, value: &mut f64| {
+        column(ui, |c| {
+            c.child()
+                .build(DragValue::new(&theme, value).min(0.0).max(100.0))
+        })
+    };
+    h.frame(Input::None, |ui| build(ui, &mut value));
+    h.frame(down(20.0, 10.0), |ui| build(ui, &mut value));
+    assert!(h.frame(moved(70.0, 10.0), |ui| build(ui, &mut value)));
+    assert_eq!(value, 100.0);
+    h.frame(moved(20.0, 10.0), |ui| build(ui, &mut value));
+    assert_eq!(value, 90.0);
+    h.frame(up(20.0, 10.0), |ui| build(ui, &mut value));
+
+    // The next drag starts from the value as it is then.
+    value = 10.0;
+    h.frame(down(20.0, 10.0), |ui| build(ui, &mut value));
+    h.frame(moved(25.0, 10.0), |ui| build(ui, &mut value));
+    assert_eq!(value, 15.0);
+}
+
+#[cfg(feature = "stateful")]
+#[test]
+fn a_long_dropdown_scrolls_to_its_last_option() {
+    let theme = Theme::dark();
+    let options = ["option"; 40];
+    let mut state = DropdownState::default();
+    let mut selected = 0;
+    let mut h = Harness::new();
+    let build = |ui: Ui<'_, Context>, state: &mut DropdownState, selected: &mut usize| {
+        column(ui, |c| {
+            c.child()
+                .build(Dropdown::new(&theme, state, &options, selected))
+        })
+    };
+    // The list is 240 tall, under a button of the control height.
+    let bottom = theme.control_height + 2.0 + 240.0 - 10.0;
+    h.click(10.0, 10.0, |ui| build(ui, &mut state, &mut selected));
+    for _ in 0..40 {
+        h.frame(wheel(20.0, 100.0, 100.0), |ui| {
+            build(ui, &mut state, &mut selected)
+        });
+    }
+    h.click(20.0, bottom, |ui| build(ui, &mut state, &mut selected));
+    assert_eq!(selected, 39);
+    assert!(!state.is_open());
+
+    // It opens again with that option in view.
+    h.click(10.0, 10.0, |ui| build(ui, &mut state, &mut selected));
+    h.click(20.0, bottom, |ui| build(ui, &mut state, &mut selected));
+    assert_eq!(selected, 39);
+    assert!(!state.is_open());
+}
+
+#[cfg(feature = "text-field")]
+#[test]
+fn a_click_on_a_text_fields_edge_focuses_it() {
+    let theme = Theme::dark();
+    let bottom = theme.control_height - 1.0;
+    for (x, y) in [(2.0, 13.0), (198.0, 13.0), (100.0, 1.0), (100.0, bottom)] {
+        let mut state = TextFieldState::default();
+        let mut h = Harness::new();
+        let build = |ui: Ui<'_, Context>, state: &mut TextFieldState| {
+            column(ui, |c| c.child().build(TextField::new(&theme, state)))
+        };
+        h.click(x, y, |ui| build(ui, &mut state));
+        h.frame(Input::Text("a".into()), |ui| build(ui, &mut state));
+        assert_eq!(state.value(), "a", "clicked at {x}, {y}");
     }
 }

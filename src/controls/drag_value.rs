@@ -2,16 +2,17 @@
 
 use alloc::format;
 
-use blit::{Axis, Sides, Ui, Widget};
-use blit_widget::interact;
+use blit::{Axis, ContactId, InteractCx, Sides, Ui, Widget};
+use blit_widget::interact::{self, drag};
 use blit_widget::layout::{Align, Justify, flex};
 
 use crate::{KitContext, Theme, paint};
 
 blit::builder! {
     /// A number in a field that changes as it is dragged sideways, by
-    /// `speed` a pixel. The value keeps the fractions a slow drag adds;
-    /// only what is shown is rounded. Returns whether it changed.
+    /// `speed` a pixel. It follows the pointer from where the drag began, so
+    /// going past a limit and back returns to the same number. The value
+    /// keeps the fractions a slow drag adds; only what is shown is rounded. Returns whether it changed.
     pub struct DragValue<'a> {
         new(theme: &'a Theme, value: &'a mut f64),
         speed: f64 = 1.0,
@@ -34,20 +35,14 @@ impl<C: KitContext> Widget<C> for DragValue<'_> {
         let (press, drag) = if self.enabled {
             (
                 ui.interact(interact::press()),
-                ui.interact(interact::drag().axis(Axis::Horizontal)),
+                ui.interact(ValueDrag { value: *self.value }),
             )
         } else {
             Default::default()
         };
         let mut changed = false;
-        if drag.active || drag.deactivated {
-            let next = dragged(
-                *self.value,
-                f64::from(drag.delta.x),
-                self.speed,
-                self.min,
-                self.max,
-            );
+        if drag.moved {
+            let next = dragged(drag.start, drag.distance, self.speed, self.min, self.max);
             if next != *self.value {
                 *self.value = next;
                 changed = true;
@@ -86,6 +81,54 @@ impl<C: KitContext> Widget<C> for DragValue<'_> {
         };
         paint::line(&mut body, &text, theme.text_size, color);
         changed
+    }
+}
+
+/// blit's sideways drag, remembering the value it started from.
+#[derive(Clone, Copy)]
+struct ValueDrag {
+    /// The value now, which a drag that starts takes as its start.
+    value: f64,
+}
+
+/// The drag in progress: who is dragging, the value it started from and how
+/// far it has gone.
+#[derive(Clone, Copy, Default)]
+struct ValueDragState {
+    contact: Option<ContactId>,
+    start: f64,
+    distance: f64,
+}
+
+#[derive(Clone, Copy, Default)]
+struct ValueDragResponse {
+    active: bool,
+    /// The pointer moved in this frame.
+    moved: bool,
+    start: f64,
+    /// Pixels from where the drag began.
+    distance: f64,
+}
+
+impl<C: blit_widget::Context<Scalar = f32>> blit::Interact<C> for ValueDrag {
+    type State = ValueDragState;
+    type Response = ValueDragResponse;
+
+    fn update(&self, state: &mut ValueDragState, cx: &mut InteractCx<'_, f32>) -> Self::Response {
+        let sideways = interact::drag().axis(Axis::Horizontal);
+        let drag: drag::Response<f32> =
+            blit::Interact::<C>::update(&sideways, &mut state.contact, cx);
+        if drag.activated {
+            state.start = self.value;
+            state.distance = 0.0;
+        }
+        state.distance += f64::from(drag.delta.x);
+        ValueDragResponse {
+            active: drag.active,
+            moved: drag.delta.x != 0.0,
+            start: state.start,
+            distance: state.distance,
+        }
     }
 }
 

@@ -42,8 +42,7 @@ where
         };
         let mut field = ui
             .constrain(limits)
-            .layout(flex::row().align(Align::Stretch))
-            .pad(Sides::xy(theme.padding_y + 2.0, theme.padding_y));
+            .layout(flex::row().align(Align::Stretch));
         let outline = if focused { theme.accent } else { theme.border };
         field.insert(paint::frame(
             theme.field,
@@ -58,6 +57,8 @@ where
         field.child().item(flex::item().grow()).build(
             TextInput::new(self.state)
                 .multiline(self.multiline)
+                // Inside the input, so a click on the field's edge lands in it.
+                .padding(Sides::xy(theme.padding_y + 2.0, theme.padding_y))
                 .style(style(theme.text_size, theme.text))
                 .placeholder(self.placeholder)
                 .placeholder_color(theme.text_weak)

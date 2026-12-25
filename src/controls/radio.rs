@@ -60,7 +60,8 @@ impl<C: KitContext, T: PartialEq> Widget<C> for Radio<'_, T> {
         } else {
             theme.field
         };
-        let outline = if on { theme.accent } else { theme.border };
+        let accent = theme.accent_fill(self.enabled);
+        let outline = if on { accent } else { theme.border };
         {
             let mut mark = row
                 .child()
@@ -76,7 +77,7 @@ impl<C: KitContext, T: PartialEq> Widget<C> for Radio<'_, T> {
                 let dot = size * 0.5;
                 mark.child()
                     .constrain(paint::exactly(dot, dot))
-                    .insert(paint::frame(theme.accent, theme.accent, 0.0, dot / 2.0));
+                    .insert(paint::frame(accent, accent, 0.0, dot / 2.0));
             }
         }
         let text = if self.enabled {

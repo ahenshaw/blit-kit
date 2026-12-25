@@ -37,7 +37,7 @@ impl<C: KitContext> Widget<C> for Checkbox<'_> {
             .pad(Sides::xy(0.0, theme.padding_y));
         let size = theme.text_size * BOX;
         let fill = if on {
-            theme.accent
+            theme.accent_fill(self.enabled)
         } else if press.hovered {
             theme.control_hover
         } else {
@@ -55,7 +55,7 @@ impl<C: KitContext> Widget<C> for Checkbox<'_> {
                 theme.radius,
             ));
             if on {
-                let face = theme.on_accent;
+                let face = theme.accent_mark(self.enabled);
                 let width = (size / 8.0).max(1.5);
                 mark.paint(move |cx, area| paint::tick(area, width, face, cx.context_mut()));
             }

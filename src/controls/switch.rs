@@ -38,7 +38,7 @@ impl<C: KitContext> Widget<C> for Switch<'_> {
         let height = theme.text_size + 2.0;
         let knob = height - 4.0;
         let track = if on {
-            theme.accent
+            theme.accent_fill(self.enabled)
         } else if press.hovered {
             theme.control_hover
         } else {
@@ -57,7 +57,11 @@ impl<C: KitContext> Widget<C> for Switch<'_> {
                 theme.border_width,
                 height / 2.0,
             ));
-            let face = if on { theme.on_accent } else { theme.text_weak };
+            let face = if on {
+                theme.accent_mark(self.enabled)
+            } else {
+                theme.text_weak
+            };
             body.child()
                 .constrain(paint::exactly(knob, knob))
                 .insert(paint::frame(face, face, 0.0, knob / 2.0));

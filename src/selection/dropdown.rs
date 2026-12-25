@@ -7,12 +7,16 @@ use blit_widget::popover::{Popover, PopoverState};
 
 use crate::paint::Arrow;
 use crate::theme::{State, mix};
-use crate::{KitContext, Theme, paint};
+use crate::{KitContext, ScrollPanel, ScrollState, Theme, paint};
 
-/// Whether a [`Dropdown`]'s list is open, kept by the caller between frames.
+/// Space between the list's edge and its options.
+const INSET: f32 = 3.0;
+
+/// Whether a [`Dropdown`]'s list is open and how far it is scrolled, kept by the caller between frames.
 #[derive(Debug, Default)]
 pub struct DropdownState {
     pub popover: PopoverState,
+    pub scroll: ScrollState,
 }
 
 impl DropdownState {
@@ -29,6 +33,9 @@ blit::builder! {
     pub struct Dropdown<'a> {
         new(theme: &'a Theme, state: &'a mut DropdownState, options: &'a [&'a str], selected: &'a mut usize),
         width: f32 = 160.0,
+        /// The tallest the list gets before it scrolls. It is never taller
+        /// than the window.
+        max_height: f32 = 240.0,
     }
 }
 
@@ -42,11 +49,23 @@ impl<C: KitContext> Widget<C> for Dropdown<'_> {
             options,
             selected,
             width,
+            max_height,
         } = self;
         let current = *selected;
         let label = options.get(current).copied().unwrap_or("");
         let mut picked = None;
-        Popover::new(&mut state.popover)
+        let row_height = theme.control_height - 2.0;
+        let rows = row_height * options.len() as f32;
+        let height = (rows + INSET * 2.0).min(max_height).min(ui.screen().height);
+        let DropdownState { popover, scroll } = state;
+        if !popover.open {
+            // Open with the current option in the middle, or as near as the
+            // ends of the list allow.
+            let view = height - INSET * 2.0;
+            let middle = row_height * (current as f32 + 0.5) - view / 2.0;
+            scroll.jump_to(middle.min(rows - view).max(0.0));
+        }
+        Popover::new(popover)
             .y(2.0)
             .begin(ui)
             .trigger(|ui, press, open| {
@@ -80,38 +99,43 @@ impl<C: KitContext> Widget<C> for Dropdown<'_> {
             })
             .content(|ui| {
                 let mut list = ui
+                    .constrain(paint::exactly(width, height))
                     .layout(flex::column().align(Align::Stretch))
-                    .pad(Sides::all(3.0));
+                    .pad(Sides::all(INSET));
                 list.insert(paint::frame(
                     theme.surface,
                     theme.border,
                     theme.border_width,
                     theme.radius,
                 ));
-                for (index, option) in options.iter().enumerate() {
-                    let mut item = list.child();
-                    let press = item.interact(interact::press());
-                    if press.clicked {
-                        picked = Some(index);
+                let view = list.child().item(flex::item().grow());
+                ScrollPanel::new(theme, scroll).show(view, |ui| {
+                    let mut list = ui.layout(flex::column().align(Align::Stretch));
+                    for (index, option) in options.iter().enumerate() {
+                        let mut item = list.child();
+                        let press = item.interact(interact::press());
+                        if press.clicked {
+                            picked = Some(index);
+                        }
+                        let mut row = item
+                            .constrain(paint::exactly(width - INSET * 2.0, row_height))
+                            .layout(flex::row().align(Align::Center))
+                            .pad(Sides::xy(theme.padding_y + 4.0, 0.0));
+                        let chosen = index == current;
+                        if press.hovered {
+                            row.insert(paint::frame(theme.accent, theme.accent, 0.0, theme.radius));
+                        } else if chosen {
+                            let tint = mix(theme.surface, theme.accent, 0.3);
+                            row.insert(paint::frame(tint, tint, 0.0, theme.radius));
+                        }
+                        let color = if press.hovered {
+                            theme.on_accent
+                        } else {
+                            theme.text
+                        };
+                        paint::line(&mut row, option, theme.text_size, color);
                     }
-                    let mut row = item
-                        .constrain(paint::exactly(width - 6.0, theme.control_height - 2.0))
-                        .layout(flex::row().align(Align::Center))
-                        .pad(Sides::xy(theme.padding_y + 4.0, 0.0));
-                    let chosen = index == current;
-                    if press.hovered {
-                        row.insert(paint::frame(theme.accent, theme.accent, 0.0, theme.radius));
-                    } else if chosen {
-                        let tint = mix(theme.surface, theme.accent, 0.3);
-                        row.insert(paint::frame(tint, tint, 0.0, theme.radius));
-                    }
-                    let color = if press.hovered {
-                        theme.on_accent
-                    } else {
-                        theme.text
-                    };
-                    paint::line(&mut row, option, theme.text_size, color);
-                }
+                });
             });
         let Some(index) = picked else {
             return false;

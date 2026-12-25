@@ -4,7 +4,7 @@ use blit::{Ui, Widget};
 use blit_widget::interact;
 use blit_widget::layout::{Align, flex};
 
-use crate::theme::mix;
+use crate::theme::{READABLE, legible, mix};
 use crate::{KitContext, Theme, paint};
 
 blit::builder! {
@@ -24,7 +24,8 @@ impl<C: KitContext> Widget<C> for Link<'_> {
         let color = if press.hovered {
             theme.text
         } else {
-            mix(theme.text, theme.accent, 0.6)
+            let tinted = mix(theme.text, theme.accent, 0.6);
+            legible(tinted, theme.text, theme.surface, READABLE)
         };
         let mut row = ui.layout(flex::row().align(Align::Center));
         paint::line(&mut row, self.text, theme.text_size, color);
