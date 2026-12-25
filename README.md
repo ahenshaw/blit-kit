@@ -46,16 +46,17 @@ fn context(graphics: cpu::Backend) -> Context {
 The wrapped context is in the `context` field, so `quit` is at
 `ui.context_mut().context.quit`.
 
-`Theme` is a plain struct. Start from `Theme::dark()`, `Theme::light()` or
+`Theme` is a plain struct. Start from `Theme::dark()`, `Theme::light()`, one of
+the egui-elegance themes (`slate`, `frost`, `charcoal` and `paper`), or
 `Theme::from_background(color)`, which derives the other colors from the
-background, then change any fields you like. To switch themes, set the
+background. All fields can be changed. To switch themes, set the
 context's `theme` before building the widgets. To use another theme for part
 of a window, build that part inside `with_theme`.
 
 `Themed` can wrap any context that implements `Draw`. You can also implement
 `KitContext` for your own context type.
 
-To see the widgets in both themes, run the gallery:
+To see the widgets in each built-in theme, run the gallery:
 
 ```sh
 cargo run --example gallery

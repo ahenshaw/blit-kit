@@ -304,7 +304,28 @@ fn main() {
         save("text-field", text_field(theme));
         save("text-field-multiline", text_field_multiline(theme));
     }
-    themes().save("theme");
+    let accent = Color::rgb(0x3E, 0x9B, 0x5F);
+    let navy = Color::rgb(0x14, 0x1E, 0x33);
+    themes(
+        172.0,
+        [
+            ("dark()", Theme::dark()),
+            ("light()", Theme::light()),
+            ("from_background(navy)", Theme::from_background(navy)),
+            ("with_accent(green)", Theme::dark().with_accent(accent)),
+        ],
+    )
+    .save("theme");
+    themes(
+        188.0,
+        [
+            ("slate()", Theme::slate()),
+            ("frost()", Theme::frost()),
+            ("charcoal()", Theme::charcoal()),
+            ("paper()", Theme::paper()),
+        ],
+    )
+    .save("theme-elegance");
 }
 
 fn label(theme: Theme) -> Picture {
@@ -690,23 +711,11 @@ fn text_field_multiline(theme: Theme) -> Picture {
     })
 }
 
-/// The same few widgets in several themes.
-fn themes() -> Picture {
-    let themes = [
-        ("dark()", Theme::dark()),
-        ("light()", Theme::light()),
-        (
-            "from_background(navy)",
-            Theme::from_background(Color::rgb(0x14, 0x1E, 0x33)),
-        ),
-        (
-            "with_accent(green)",
-            Theme::dark().with_accent(Color::rgb(0x3E, 0x9B, 0x5F)),
-        ),
-    ];
+/// The same few widgets in four themes.
+fn themes(height: f32, themes: [(&str, Theme); 4]) -> Picture {
     let cells = themes.map(|(name, theme)| {
         let (mut on, mut value) = (true, 0.6);
-        draw(theme, (212.0, 172.0), Vec::new(), |column| {
+        draw(theme, (212.0, height), Vec::new(), |column| {
             column.child().build(Label::caption(name));
             Panel::new().show(column.child().constrain(wide(180.0)), |panel| {
                 {

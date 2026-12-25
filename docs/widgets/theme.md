@@ -8,10 +8,14 @@ Widgets read their colors and sizes from the `Theme` in the blit context.
 |---|---|
 | `Theme::dark()` | Light text on dark gray. This is the default |
 | `Theme::light()` | Dark text on light gray |
+| `Theme::slate()` | Dark blue |
+| `Theme::frost()` | Light blue-gray, the light counterpart of slate |
+| `Theme::charcoal()` | Dark gray with a cyan accent |
+| `Theme::paper()` | Warm light gray, the light counterpart of charcoal |
 | `Theme::from_background(color)` | Other colors derived from the background color |
 
-`with_accent(color)` changes the accent color and sets `on_accent` to white or
-black to match. All fields are public and can be set directly.
+`with_accent(color)` changes the accent and primary colors, and sets the text
+colors used on them to white or black. All fields are public and can be set directly.
 
 ```rust
 use blit_kit::Theme;
@@ -25,6 +29,36 @@ fn roomy() -> Theme {
     theme
 }
 ```
+
+## Slate, frost, charcoal and paper
+
+<img alt="The same panel in the slate, frost, charcoal and paper themes" src="https://raw.githubusercontent.com/ahenshaw/blit-kit/main/docs/images/theme-elegance.png" width="424">
+
+These use the colors and sizes of
+[egui-elegance](https://github.com/matrix-research-inc/egui-elegance). Primary
+buttons are blue, and other selected or focused controls use a sky or cyan
+accent.
+
+## Theme picker
+
+`Theme::BUILT_IN` lists the name and constructor of each built-in theme.
+
+```rust
+use blit_kit::{Dropdown, DropdownState, Flex, KitContext, Theme};
+
+fn picker<C: KitContext>(
+    row: &mut Flex<'_, C>,
+    list: &mut DropdownState,
+    selected: &mut usize,
+) -> Theme {
+    let names = Theme::BUILT_IN.map(|(name, _)| name);
+    row.child().build(Dropdown::new(list, &names, selected));
+    let (_, theme) = Theme::BUILT_IN[*selected];
+    theme()
+}
+```
+
+Set the returned theme on the context at the start of the next frame.
 
 ## Changing the theme
 
@@ -74,6 +108,7 @@ fn delete<C: KitContext>(row: &mut Flex<'_, C>) {
 | `field` | Text fields, slider tracks, empty checkboxes |
 | `text`, `text_weak` | Normal text, and dimmer text for hints, placeholders and disabled controls |
 | `accent`, `on_accent` | Selected and focused controls, and the text and marks drawn on them |
+| `primary`, `on_primary` | Primary buttons and their text |
 | `warning`, `error` | Not used by any widget. Available for your app |
 
 ## Sizes

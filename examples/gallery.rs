@@ -2,7 +2,7 @@
 //!
 //!     cargo run --example gallery
 //!
-//! The switch at the top flips between the dark and the light theme.
+//! The dropdown at the top changes the theme.
 
 use blit::Sides;
 use blit_desktop::winit::dpi::LogicalSize;
@@ -21,7 +21,8 @@ enum Shape {
 }
 
 struct Gallery {
-    dark: bool,
+    theme: usize,
+    themes: DropdownState,
     clicks: u32,
     grid: bool,
     snap: bool,
@@ -43,7 +44,8 @@ const MODES: [&str; 4] = ["Automatic", "Always", "Never", "Only when idle"];
 impl Gallery {
     fn new() -> Self {
         Self {
-            dark: true,
+            theme: 0,
+            themes: DropdownState::default(),
             clicks: 0,
             grid: true,
             snap: false,
@@ -62,11 +64,8 @@ impl Gallery {
     }
 
     fn show(&mut self, mut ui: Ui<'_>) {
-        let theme = if self.dark {
-            Theme::dark()
-        } else {
-            Theme::light()
-        };
+        let (_, theme) = Theme::BUILT_IN[self.theme];
+        let theme = theme();
         *ui.context_mut().theme_mut() = theme;
         let mut root = ui
             .layout(flex::column().gap(12.0).align(Align::Stretch))
@@ -80,7 +79,9 @@ impl Gallery {
             top.child()
                 .build(Label::caption("themed controls for blit"));
             spring(&mut top);
-            top.child().build(Switch::new(&mut self.dark).text("Dark"));
+            let names = Theme::BUILT_IN.map(|(name, _)| name);
+            top.child()
+                .build(Dropdown::new(&mut self.themes, &names, &mut self.theme));
         }
         let mut columns = root
             .child()
@@ -129,7 +130,8 @@ impl Gallery {
                 .build(Label::new("Toggles").size(TextSize::Heading));
             p.child()
                 .build(Checkbox::new(&mut self.grid, "Show the grid"));
-            p.child().build(Checkbox::new(&mut self.snap, "Snap to it"));
+            p.child()
+                .build(Switch::new(&mut self.snap).text("Snap to it"));
             p.child()
                 .build(Checkbox::new(&mut self.disabled, "Can't touch this").enabled(false));
             {

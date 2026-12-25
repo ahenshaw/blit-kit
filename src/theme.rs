@@ -40,6 +40,10 @@ pub struct Theme {
     pub accent: Color,
     /// Text and marks drawn on the accent.
     pub on_accent: Color,
+    /// Background of primary buttons.
+    pub primary: Color,
+    /// Text drawn on `primary`.
+    pub on_primary: Color,
     pub warning: Color,
     pub error: Color,
 
@@ -144,6 +148,8 @@ impl Theme {
             text_weak: legible(mix(text, surface, 0.45), text, surface, VISIBLE),
             accent: ACCENT,
             on_accent: Color::WHITE,
+            primary: ACCENT,
+            on_primary: Color::WHITE,
             warning: legible(warning, text, surface, VISIBLE),
             error: legible(error, text, surface, VISIBLE),
             text_size: 14.0,
@@ -158,15 +164,139 @@ impl Theme {
         }
     }
 
-    /// This theme with another accent color. Sets `on_accent` to white or black
-    /// depending on the accent's luminance.
-    pub fn with_accent(mut self, accent: Color) -> Self {
-        self.accent = accent;
-        self.on_accent = if luminance(accent) < 0.6 {
+    /// The dark blue "slate" theme from egui-elegance.
+    pub fn slate() -> Self {
+        Self::elegance(Elegance {
+            background: Color::rgb(0x0F, 0x17, 0x2A),
+            surface: Color::rgb(0x1E, 0x29, 0x3B),
+            field: Color::rgb(0x0F, 0x17, 0x2A),
+            border: Color::rgb(0x33, 0x41, 0x55),
+            text: Color::rgb(0xE2, 0xE8, 0xF0),
+            text_weak: Color::rgb(0x94, 0xA3, 0xB8),
+            accent: Color::rgb(0x38, 0xBD, 0xF8),
+            primary: Color::rgb(0x25, 0x63, 0xEB),
+            warning: Color::rgb(0xFB, 0xBF, 0x24),
+            error: Color::rgb(0xF8, 0x71, 0x71),
+        })
+    }
+
+    /// The light blue-gray "frost" theme from egui-elegance, the light
+    /// counterpart of [`slate`](Self::slate).
+    pub fn frost() -> Self {
+        Self::elegance(Elegance {
+            background: Color::rgb(0xE2, 0xE8, 0xF0),
+            surface: Color::rgb(0xF8, 0xFA, 0xFC),
+            field: Color::WHITE,
+            border: Color::rgb(0x94, 0xA3, 0xB8),
+            text: Color::rgb(0x0F, 0x17, 0x2A),
+            text_weak: Color::rgb(0x47, 0x55, 0x69),
+            accent: Color::rgb(0x03, 0x74, 0xB0),
+            primary: Color::rgb(0x25, 0x63, 0xEB),
+            warning: Color::rgb(0xD9, 0x77, 0x06),
+            error: Color::rgb(0xDC, 0x26, 0x26),
+        })
+    }
+
+    /// The dark gray "charcoal" theme from egui-elegance.
+    pub fn charcoal() -> Self {
+        Self::elegance(Elegance {
+            background: Color::rgb(0x0F, 0x0F, 0x10),
+            surface: Color::rgb(0x1C, 0x1C, 0x1E),
+            field: Color::rgb(0x0F, 0x0F, 0x10),
+            border: Color::rgb(0x38, 0x38, 0x3A),
+            text: Color::rgb(0xFA, 0xFA, 0xFA),
+            text_weak: Color::rgb(0xA1, 0xA1, 0xAA),
+            accent: Color::rgb(0x22, 0xD3, 0xEE),
+            primary: Color::rgb(0x3B, 0x82, 0xF6),
+            warning: Color::rgb(0xFB, 0xBF, 0x24),
+            error: Color::rgb(0xF8, 0x71, 0x71),
+        })
+    }
+
+    /// The warm light "paper" theme from egui-elegance, the light counterpart
+    /// of [`charcoal`](Self::charcoal).
+    pub fn paper() -> Self {
+        Self::elegance(Elegance {
+            background: Color::rgb(0xEC, 0xE9, 0xE4),
+            surface: Color::rgb(0xFA, 0xF8, 0xF3),
+            field: Color::WHITE,
+            border: Color::rgb(0xBC, 0xB6, 0xA8),
+            text: Color::rgb(0x1C, 0x1A, 0x16),
+            text_weak: Color::rgb(0x57, 0x52, 0x4A),
+            accent: Color::rgb(0x0C, 0x80, 0x9E),
+            primary: Color::rgb(0x25, 0x63, 0xEB),
+            warning: Color::rgb(0xD9, 0x77, 0x06),
+            error: Color::rgb(0xDC, 0x26, 0x26),
+        })
+    }
+
+    /// The names and constructors of the built-in themes, for a theme picker.
+    #[allow(clippy::type_complexity)]
+    pub const BUILT_IN: [(&'static str, fn() -> Self); 6] = [
+        ("Dark", Self::dark),
+        ("Light", Self::light),
+        ("Slate", Self::slate),
+        ("Frost", Self::frost),
+        ("Charcoal", Self::charcoal),
+        ("Paper", Self::paper),
+    ];
+
+    /// A theme with egui-elegance's sizes and the colors given. Controls are
+    /// colored as its selects are.
+    fn elegance(colors: Elegance) -> Self {
+        let Elegance {
+            background,
+            surface,
+            field,
+            border,
+            text,
+            text_weak,
+            accent,
+            primary,
+            warning,
+            error,
+        } = colors;
+        let away = if luminance(text) > luminance(background) {
             Color::WHITE
         } else {
             Color::BLACK
         };
+        Self {
+            background,
+            surface,
+            border,
+            control: field,
+            control_hover: mix(field, away, 0.05),
+            control_active: mix(field, accent, 0.15),
+            field,
+            text,
+            text_weak,
+            accent,
+            on_accent: on(accent),
+            primary,
+            on_primary: on(primary),
+            warning: legible(warning, text, surface, VISIBLE),
+            error: legible(error, text, surface, VISIBLE),
+            text_size: 14.0,
+            small_size: 12.0,
+            heading_size: 16.0,
+            radius: 6.0,
+            border_width: 1.0,
+            control_height: 32.0,
+            padding_x: 14.0,
+            padding_y: 6.5,
+            gap: 8.0,
+        }
+    }
+
+    /// This theme with another accent color, also used for primary buttons.
+    /// Sets `on_accent` and `on_primary` to white or black depending on the
+    /// accent's luminance.
+    pub fn with_accent(mut self, accent: Color) -> Self {
+        self.accent = accent;
+        self.on_accent = on(accent);
+        self.primary = accent;
+        self.on_primary = self.on_accent;
         self
     }
 
@@ -222,6 +352,30 @@ impl Theme {
         } else {
             self.text_weak
         }
+    }
+}
+
+/// The colors that differ between egui-elegance's themes. They are copied from
+/// its palettes: <https://github.com/matrix-research-inc/egui-elegance>.
+struct Elegance {
+    background: Color,
+    surface: Color,
+    field: Color,
+    border: Color,
+    text: Color,
+    text_weak: Color,
+    accent: Color,
+    primary: Color,
+    warning: Color,
+    error: Color,
+}
+
+/// White or black, for text on `fill`.
+fn on(fill: Color) -> Color {
+    if luminance(fill) < 0.6 {
+        Color::WHITE
+    } else {
+        Color::BLACK
     }
 }
 
@@ -502,6 +656,42 @@ mod tests {
         assert_eq!(light.surface, Color::rgb(0xE2, 0xE2, 0xE2));
         assert_eq!(light.text_weak, mix(light.text, light.surface, 0.45));
         assert_eq!(light.error, Color::rgb(0xB0, 0x30, 0x20));
+    }
+
+    #[test]
+    fn text_reads_in_every_built_in_theme() {
+        for (name, theme) in Theme::BUILT_IN {
+            let theme = theme();
+            for fill in [
+                theme.background,
+                theme.surface,
+                theme.field,
+                theme.control,
+                theme.control_hover,
+                theme.control_active,
+            ] {
+                let ratio = contrast(theme.text, fill);
+                assert!(ratio >= READABLE, "{name} {fill:?}: {ratio}");
+            }
+            for (color, fill) in [
+                (theme.text_weak, theme.surface),
+                (theme.warning, theme.surface),
+                (theme.error, theme.surface),
+                (theme.on_accent, theme.accent),
+                (theme.on_primary, theme.primary),
+            ] {
+                let ratio = contrast(color, fill);
+                assert!(ratio >= VISIBLE, "{name} {color:?} {fill:?}: {ratio}");
+            }
+        }
+    }
+
+    #[test]
+    fn an_accent_colors_primary_buttons_too() {
+        let accent = Color::rgb(0xF5, 0xD0, 0x40);
+        let theme = Theme::slate().with_accent(accent);
+        assert_eq!((theme.accent, theme.primary), (accent, accent));
+        assert_eq!(theme.on_primary, theme.on_accent);
     }
 
     /// Every sixteenth level of each channel, and the last.

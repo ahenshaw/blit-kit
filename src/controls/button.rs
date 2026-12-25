@@ -14,7 +14,7 @@ pub enum ButtonVariant {
     /// The theme's control color with an outline.
     #[default]
     Default,
-    /// Filled with the accent color.
+    /// Filled with the theme's primary color.
     Primary,
     /// No background until hovered, pressed or selected.
     Subtle,
@@ -92,16 +92,16 @@ pub(crate) fn colors(theme: &Theme, variant: ButtonVariant, state: State) -> (Co
         ButtonVariant::Default => (theme.control_fill(state), theme.border, label),
         ButtonVariant::Primary => {
             let fill = if !state.enabled {
-                theme.accent_fill(false)
+                mix(theme.primary, theme.surface, 0.6)
             } else if state.pressed {
-                mix(theme.accent, Color::BLACK, 0.2)
+                mix(theme.primary, Color::BLACK, 0.2)
             } else if state.hovered {
-                mix(theme.accent, Color::WHITE, 0.15)
+                mix(theme.primary, Color::WHITE, 0.15)
             } else {
-                theme.accent
+                theme.primary
             };
             let text = if state.enabled {
-                theme.on_accent
+                theme.on_primary
             } else {
                 label
             };

@@ -53,7 +53,8 @@ impl<C: KitContext> Widget<C> for Checkbox<'_> {
                 fill,
                 theme.border,
                 theme.border_width,
-                theme.radius,
+                // Less round than a radio button, whatever the theme.
+                theme.radius.min(size / 4.0),
             ));
             if on {
                 let face = theme.accent_mark(self.enabled);

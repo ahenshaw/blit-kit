@@ -34,7 +34,7 @@ fn actions<C: KitContext>(row: &mut Flex<'_, C>, unsaved: bool) {
 | Variant | Appearance |
 |---|---|
 | `Default` | Control color with an outline |
-| `Primary` | Filled with the accent color |
+| `Primary` | Filled with the theme's `primary` color |
 | `Subtle` | No background until hovered, pressed or selected |
 
 `selected` does not change how a `Primary` button looks.
